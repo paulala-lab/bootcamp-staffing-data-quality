@@ -16,3 +16,6 @@ __pycache__/
 .vercel
 .claude/settings.local.json
 .DS_Store
+
+# macOS folder icon files
+Icon?

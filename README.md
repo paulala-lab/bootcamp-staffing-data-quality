@@ -3,6 +3,7 @@
 **Live URL:** _add after the first Vercel deploy_
 
 Futurice internal training
+
 Task: Staffing tool improvements.
 
 ## Bootcamp 1: Building AI Use Cases
@@ -25,6 +26,10 @@ Task: Staffing tool improvements.
 | Name | GitHub username | Role |
 | --- | --- | --- |
 | Paula | paulala-lab | Repo and Vercel owner (proposed) |
+| Beyza | add | add |
+| Jett | add | add |
+| Jennifer | add | add |
+
 |  |  |  |
 
 ## Stack
