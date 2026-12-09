@@ -1,0 +1,5 @@
+/* Request page — owned by Beyza. Only styles for this area go here. */
+.field-label { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 10px; }
+.request-input { width: 100%; min-height: 220px; border: 1px solid var(--spruce-edge); border-radius: 6px; padding: 16px; background: var(--bg); resize: vertical; font-size: 16px; line-height: 1.6; }
+.hint { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 18px; }
+.hint span { font-size: 13px; padding: 4px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--bg); color: var(--mute); }

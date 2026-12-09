@@ -1,0 +1,37 @@
+import './request.css';
+
+interface Props {
+  raw: string;
+  onChange: (text: string) => void;
+  onCreate: () => void;
+  onUseSample: () => void;
+}
+
+export default function RequestStep({ raw, onChange, onCreate, onUseSample }: Props) {
+  return (
+    <>
+      <div className="card">
+        <label htmlFor="raw" className="field-label">
+          What do you need?
+        </label>
+        <textarea id="raw" className="request-input" spellCheck={false} value={raw} onChange={(e) => onChange(e.target.value)} />
+        <div className="hint">
+          <span>Any language</span>
+          <span>Any format</span>
+          <span>Rough is fine</span>
+        </div>
+        <div className="row">
+          <button className="btn pri" onClick={onCreate} disabled={!raw.trim()}>
+            Create ticket with AI
+          </button>
+          <button className="btn" onClick={onUseSample}>
+            Use sample request
+          </button>
+        </div>
+        <p className="note" style={{ marginTop: 14 }}>
+          Sample request and fictional people, for the bootcamp prototype only.
+        </p>
+      </div>
+    </>
+  );
+}

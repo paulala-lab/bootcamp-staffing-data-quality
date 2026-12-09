@@ -1,0 +1,92 @@
+/* SHARED: tokens, page chrome, layout and atoms. Every area depends on this file; agree changes with the team. */
+/* Futurice brand (futurice-branding skill): Snow White ground, Pitch Black text,
+   Spruce Green as the main colour, Futurice Green for one key highlight.
+   Text is only ever Pitch Black or Snow White; status colour lives in fills, borders and marks.
+   Missing or stale = Dawn Rose / Dusk Orange, done or fresh = Futurice Green.
+   Dark mode follows the system and swaps the ground to Pitch Black. */
+:root {
+  color-scheme: light dark;
+  /* Official palette */
+  --spruce: #074A41;
+  --fgreen: #009F77;
+  --rose: #FFBAB6;
+  --orange: #FF8064;
+  --lbark: #E1DCD7;
+  --dbark: #C4B8AB;
+  --juniper: #69918D;
+  --snow: #FDFCFD;
+  --pitch: #0F0F0F;
+
+  /* Semantic tokens */
+  --bg: light-dark(var(--snow), var(--pitch));
+  --ink: light-dark(var(--pitch), var(--snow));
+  --mute: light-dark(rgb(15 15 15 / 0.7), rgb(253 252 253 / 0.72)); /* de-emphasis by opacity, not a new colour */
+  --line: light-dark(var(--lbark), color-mix(in srgb, var(--juniper) 40%, var(--pitch)));
+  --edge: var(--juniper); /* form-control borders, 3:1 against the ground in both modes */
+  --panel: light-dark(color-mix(in srgb, var(--lbark) 45%, var(--snow)), color-mix(in srgb, var(--spruce) 40%, var(--pitch)));
+  --acc: light-dark(var(--spruce), var(--fgreen));
+  --acc-ink: light-dark(var(--snow), var(--pitch));
+  --accs: light-dark(var(--lbark), color-mix(in srgb, var(--spruce) 60%, var(--pitch)));
+  --warn: var(--orange);
+  --warns: light-dark(var(--rose), color-mix(in srgb, var(--orange) 24%, var(--pitch)));
+  --ok: var(--fgreen);
+  --oks: light-dark(color-mix(in srgb, var(--fgreen) 18%, var(--snow)), color-mix(in srgb, var(--fgreen) 24%, var(--pitch)));
+  /* Internal-tool look */
+  --band: light-dark(var(--lbark), color-mix(in srgb, var(--spruce) 35%, var(--pitch)));
+  --side: light-dark(color-mix(in srgb, var(--lbark) 70%, var(--snow)), color-mix(in srgb, var(--spruce) 22%, var(--pitch)));
+  --spruce-edge: light-dark(var(--spruce), var(--juniper));
+  --dbark-edge: light-dark(var(--dbark), color-mix(in srgb, var(--juniper) 60%, var(--pitch)));
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 400 16px/1.5 'Manrope', Arial, sans-serif; overflow-x: clip; }
+h1, h2, h3 { font-family: 'Manrope', Arial, sans-serif; line-height: 1.1; margin: 0; }
+h1, h2 { font-weight: 400; } /* brand: H1 and H2 are Regular */
+h1 { letter-spacing: -0.02em; }
+h2 { letter-spacing: -0.01em; }
+h3 { font-weight: 700; line-height: 1.3; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Internal-tool chrome: Spruce top bar, Light Bark header band, white work area */
+.bar { background: var(--spruce); color: var(--snow); }
+.bar-in, .band-in, .wrap { max-width: 1360px; margin: 0 auto; padding-left: max(4vw, 16px); padding-right: max(4vw, 16px); }
+.bar-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; min-height: 60px; }
+.brand { font-size: 20px; font-weight: 400; letter-spacing: -0.01em; }
+.steps { display: flex; gap: 4px; flex-wrap: wrap; list-style: none; margin: 0; padding: 0; align-self: stretch; }
+.steps li { display: flex; align-items: center; gap: 8px; padding: 0 14px; font-size: 15px; color: var(--snow); border-bottom: 3px solid transparent; border-top: 3px solid transparent; }
+.steps li b { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; border: 1px solid rgb(253 252 253 / 0.55); font-size: 12px; }
+.steps li.on { font-weight: 700; border-bottom-color: var(--fgreen); }
+.steps li.on b { background: var(--snow); border-color: var(--snow); color: var(--pitch); }
+.steps li.past b { background: var(--fgreen); border-color: var(--fgreen); color: var(--pitch); }
+.band { background: var(--band); border-bottom: 1px solid var(--line); }
+.band-in { padding-top: 24px; padding-bottom: 26px; }
+.band h1 { font-size: clamp(1.75rem, 3vw, 2rem); }
+.band p { margin: 8px 0 0; max-width: 72ch; font-size: 15px; }
+.band-in.published { border-left: 6px solid var(--fgreen); padding-left: calc(max(4vw, 16px) - 6px); } /* the left rule sits at the content edge */
+
+/* Layout */
+.wrap { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; padding-top: 22px; padding-bottom: 48px; }
+@media (max-width: 860px) { .wrap { grid-template-columns: minmax(0, 1fr); } }
+.card { border: 1px solid var(--line); border-radius: 6px; background: var(--bg); padding: 22px 24px; }
+.note { font-size: 13px; color: var(--mute); }
+.btn { min-height: 44px; padding: 0 18px; border-radius: 4px; border: 1px solid var(--line); background: var(--bg); font-weight: 700; }
+.btn:hover { border-color: var(--ink); }
+.btn.pri { background: var(--fgreen); border-color: var(--fgreen); color: var(--snow); }
+.btn.pri:hover { background: var(--spruce); border-color: var(--spruce); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+/* Shared atoms used by more than one area */
+.tag { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; margin-left: 6px; }
+.tag.aib { background: var(--accs); color: var(--ink); border: 1px solid var(--acc); }
+.tag.w { background: var(--warns); color: var(--ink); border: 1px solid var(--warn); }
+
+.pill { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: var(--bg); border: 1px solid var(--line); color: var(--mute); white-space: nowrap; }
+.pill.fresh { background: var(--oks); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ok); }
+.pill.stale, .pill.busy { background: var(--warns); color: var(--ink); box-shadow: inset 0 0 0 1px var(--warn); }
+

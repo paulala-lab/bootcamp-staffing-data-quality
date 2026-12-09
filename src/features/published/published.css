@@ -1,0 +1,5 @@
+/* Published page — owned by Jennifer. Only styles for this area go here. */
+.published-card pre { background: var(--panel); border-radius: 4px; padding: 14px; white-space: pre-wrap; font: 14px/1.5 ui-monospace, Menlo, monospace; margin: 10px 0; }
+.published-card dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 0; font-size: 15px; }
+.published-card dt { color: var(--mute); }
+.published-card dd { margin: 0; }

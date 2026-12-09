@@ -41,6 +41,42 @@ Vite + React + TypeScript, Python with FastAPI, Postgres, deployed on Vercel. Th
 3. Clone the repo: `git clone https://github.com/paulala-lab/bootcamp-staffing-data-quality.git`
 4. Open the folder in Claude Code (desktop app or `claude` in a terminal).
 
+## Run the app
+
+The Staffing Ticket Assistant is a Vite + React + TypeScript app. What it does and why is in [BRIEF.md](BRIEF.md); the clickable reference is [docs/reference-prototype.html](docs/reference-prototype.html).
+
+```
+npm install      # once
+npm run dev      # local app at http://localhost:5173
+npm test         # parser and matching tests (Vitest)
+npm run build    # type-check and production build into dist/
+```
+
+The request parser (`src/features/ticket/parseRequest.ts`) and the matching (`src/features/talent/match.ts`) are pure functions with their own tests, so the parser can be swapped for a Claude call later. All people and requests in the repo are fictional.
+
+## Who works on what
+
+The app has four areas. Each person works in their own folder, so we rarely touch the same files.
+
+| Area | Owner | Folder | What's in it |
+| --- | --- | --- | --- |
+| 1. Request page | Beyza | `src/features/request/` | The page where the account manager pastes the request, and the sample request |
+| 2. Ticket creation (centre column) | Paula | `src/features/ticket/` | The request parser, AI questions, completeness meter and the ticket form with roles |
+| 3. Matching talent side bar | Jett | `src/features/talent/` | The matching and scoring, the fictional people and the side bar |
+| 4. Published page | Jennifer | `src/features/published/` | The published summary and the Slack text |
+
+Each area folder has its own components, its own tests and its own CSS file (for example `ticket.css`). Put new styles for your area in your own CSS file, not in the shared one.
+
+**Shared files** are used by everyone. Change them in a small separate pull request and tell the team in Slack first:
+
+- `src/App.tsx`: the page shell (top bar, header band, steps) and how the areas pass data to each other
+- `src/shared/types.ts`: the ticket and person data shapes. A change here can break other areas.
+- `src/shared/ticket.ts`: helpers more than one area uses (ticket title, role label, role need)
+- `src/shared/base.css`: brand colours, page chrome, buttons, tags and pills
+- `src/test/fixtures.ts`: test data shared by all areas
+
+If you need something from another area, for example a new field on the ticket for the published page, ask its owner or open an issue for them instead of editing their folder. `.github/CODEOWNERS` asks the area owner to review any pull request that touches their folder.
+
 ## How we work
 
 `main` is what is live. Nobody pushes to it directly.
