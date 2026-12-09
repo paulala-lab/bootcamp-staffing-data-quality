@@ -1,4 +1,4 @@
-import type { OpenRole, ParseResult, Question, Ticket } from '../types';
+import type { OpenRole, ParseResult, Question, Ticket } from '../../shared/types';
 
 /**
  * Rule-based request parser. Pure on purpose: in a later challenge this is

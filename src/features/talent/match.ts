@@ -1,5 +1,5 @@
-import type { Freshness, MatchResult, Person, Reason, RoleNeed } from '../types';
-import { DAY_MS, TODAY, formatDayMonth, parseTicketDate } from './dates';
+import type { Freshness, MatchResult, Person, Reason, RoleNeed } from '../../shared/types';
+import { DAY_MS, TODAY, formatDayMonth, parseTicketDate } from '../../shared/dates';
 
 /** Needed skill → skills that transfer to it. */
 export const TRANSFERS: Record<string, string[]> = {

@@ -1,4 +1,4 @@
-import type { Person } from '../types';
+import type { Person } from '../../shared/types';
 
 /** Fictional people for the bootcamp demo. The repo is public: never put real names here. */
 export const PEOPLE: Person[] = [

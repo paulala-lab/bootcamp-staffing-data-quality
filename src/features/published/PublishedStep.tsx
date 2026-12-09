@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import type { Ticket } from '../types';
-import type { RankedPerson } from '../lib/match';
-import { roleLabel, slackSummary, ticketTitle } from '../lib/ticket';
+import type { Ticket } from '../../shared/types';
+import type { RankedPerson } from '../talent/match';
+import { roleLabel, ticketTitle } from '../../shared/ticket';
+import { slackSummary } from './slackSummary';
+import './published.css';
 
 interface Props {
   ticket: Ticket;
@@ -44,7 +46,7 @@ export default function PublishedStep({ ticket: t, shortlists, onNew }: Props) {
 
   return (
     <>
-      <div className="card">
+      <div className="card published-card">
         <h2 style={{ fontSize: 22, marginBottom: 14 }}>{ticketTitle(t)}</h2>
         <dl>
           {rows.map(([k, v]) => (

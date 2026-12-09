@@ -1,0 +1,24 @@
+/* Matching talent side bar — owned by Jett. Only styles for this area go here. */
+.role-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.role-tabs button { min-height: 36px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--dbark-edge); background: var(--bg); font-size: 14px; }
+.role-tabs button.on { background: var(--spruce); border-color: var(--spruce); color: var(--snow); font-weight: 700; }
+.side { position: sticky; top: 16px; align-self: start; background: var(--side); border: 1px solid var(--dbark-edge); border-radius: 6px; padding: 20px; }
+@media (max-width: 860px) { .side { position: static; } }
+.side h2 { font-size: 1.5rem; }
+.side .sub { color: var(--mute); font-size: 14px; margin: 4px 0 14px; }
+.person { border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; margin-bottom: 10px; background: var(--bg); }
+.ph { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.ph h3 { font-size: 16px; }
+.ph .t { font-size: 13px; color: var(--mute); }
+.pct { font-weight: 400; font-size: 1.5rem; color: var(--ink); white-space: nowrap; }
+.mbar { height: 5px; border-radius: 99px; background: var(--panel); margin: 8px 0 10px; overflow: hidden; }
+.mbar i { display: block; height: 100%; background: var(--acc); }
+.why { list-style: none; margin: 0; padding: 0; font-size: 14px; display: grid; gap: 3px; }
+.why li::before { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 6px; border-radius: 50%; font-size: 11px; font-weight: 700; color: var(--ink); vertical-align: 1px; }
+.why .ok::before { content: '✓'; background: var(--oks); box-shadow: inset 0 0 0 1.5px var(--ok); }
+.why .tr::before { content: '↔'; background: var(--accs); }
+.why .gr::before { content: '↑'; background: var(--accs); }
+.why .no::before { content: '✕'; background: var(--warns); box-shadow: inset 0 0 0 1.5px var(--warn); }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.nudge { font-size: 12px; font-weight: 700; border: 1.5px solid var(--warn); color: var(--ink); background: var(--warns); border-radius: 99px; padding: 2px 10px; min-height: 26px; }
+.empty { border: 1px dashed var(--edge); border-radius: 8px; padding: 28px 20px; color: var(--mute); text-align: center; }

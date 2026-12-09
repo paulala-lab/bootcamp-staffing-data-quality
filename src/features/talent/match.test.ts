@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { freshness, rank, roleFamily, score } from './match';
-import { parseRequest } from './parseRequest';
-import { PEOPLE } from '../data/people';
-import { SAMPLE_REQUEST } from '../data/sample';
-import type { Person, RoleNeed } from '../types';
-import { roleNeed } from './ticket';
+import { parseRequest } from '../ticket/parseRequest';
+import { PEOPLE } from './people';
+import { SAMPLE_REQUEST } from '../request/sample';
+import type { Person, RoleNeed } from '../../shared/types';
+import { roleNeed } from '../../shared/ticket';
 
 /** The sample ticket's only role, with every question answered with its first option. */
 function sampleTicket(): RoleNeed {

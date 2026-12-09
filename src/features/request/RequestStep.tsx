@@ -1,3 +1,5 @@
+import './request.css';
+
 interface Props {
   raw: string;
   onChange: (text: string) => void;
@@ -12,7 +14,7 @@ export default function RequestStep({ raw, onChange, onCreate, onUseSample }: Pr
         <label htmlFor="raw" className="field-label">
           What do you need?
         </label>
-        <textarea id="raw" spellCheck={false} value={raw} onChange={(e) => onChange(e.target.value)} />
+        <textarea id="raw" className="request-input" spellCheck={false} value={raw} onChange={(e) => onChange(e.target.value)} />
         <div className="hint">
           <span>Any language</span>
           <span>Any format</span>

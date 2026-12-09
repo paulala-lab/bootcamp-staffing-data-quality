@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { Question, Ticket } from './types';
-import { SAMPLE_REQUEST } from './data/sample';
-import { PEOPLE } from './data/people';
-import { parseRequest } from './lib/parseRequest';
-import { rank } from './lib/match';
-import { roleLabel, roleNeed, ticketTitle } from './lib/ticket';
-import RequestStep from './components/RequestStep';
-import TicketStep from './components/TicketStep';
-import PublishedStep from './components/PublishedStep';
-import TalentPanel from './components/TalentPanel';
+import type { Question, Ticket } from './shared/types';
+import { SAMPLE_REQUEST } from './features/request/sample';
+import { PEOPLE } from './features/talent/people';
+import { parseRequest } from './features/ticket/parseRequest';
+import { rank } from './features/talent/match';
+import { roleLabel, roleNeed, ticketTitle } from './shared/ticket';
+import RequestStep from './features/request/RequestStep';
+import TicketStep from './features/ticket/TicketStep';
+import PublishedStep from './features/published/PublishedStep';
+import TalentPanel from './features/talent/TalentPanel';
 
 type Step = 1 | 2 | 3;
 const STEPS = ['Request', 'Ticket', 'Published'];

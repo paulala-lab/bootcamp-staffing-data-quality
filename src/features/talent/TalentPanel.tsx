@@ -1,4 +1,5 @@
-import { freshness, type RankedPerson } from '../lib/match';
+import { freshness, type RankedPerson } from './match';
+import './talent.css';
 
 interface Props {
   step: 1 | 2 | 3;

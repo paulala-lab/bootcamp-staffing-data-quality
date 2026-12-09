@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseRequest } from './parseRequest';
-import { SAMPLE_REQUEST } from '../data/sample';
+import { SAMPLE_REQUEST } from '../request/sample';
 
 describe('parseRequest', () => {
   it('turns the sample request into the expected ticket and 6 questions', () => {

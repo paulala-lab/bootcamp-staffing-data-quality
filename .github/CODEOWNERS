@@ -1,0 +1,8 @@
+# Each area's owner is asked to review pull requests that touch it. See "Who works on what" in README.md.
+# Shared files: the repo owner reviews.
+*                          @paulala-lab
+
+/src/features/request/     @beyzaozsel-maker
+/src/features/ticket/      @paulala-lab
+/src/features/talent/      @JettenP
+/src/features/published/   @skupinjennifer-alt

@@ -1,5 +1,7 @@
-import type { OpenRole, Question, Ticket, TicketField } from '../types';
-import { completeness, isFilled, missingFields, newRole } from '../lib/ticket';
+import type { OpenRole, Question, Ticket, TicketField } from '../../shared/types';
+import { isFilled, newRole } from '../../shared/ticket';
+import { completeness, missingFields } from './completeness';
+import './ticket.css';
 import QuestionBox from './QuestionBox';
 import CompletenessMeter from './CompletenessMeter';
 import ChipInput from './ChipInput';
