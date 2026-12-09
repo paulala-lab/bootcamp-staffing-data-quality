@@ -6,6 +6,8 @@ export interface HeaderLines {
   title: string;
   /** "Munich, hybrid · Senior · English, German (nice-to-have) · 60% FTE", leaving out what isn't filled */
   subtitle: string;
+  /** "Automotive OEM (confidential)", empty if no client */
+  client: string;
 }
 
 /** "English, German (nice-to-have)" */
@@ -26,5 +28,6 @@ export function headerLines(t: Ticket): HeaderLines {
     subtitle: [t.loc.trim(), seniority.join(' + '), languagesShort(t.lang), alloc && `${alloc} FTE`]
       .filter(Boolean)
       .join(' · '),
+    client: t.client.trim(),
   };
 }

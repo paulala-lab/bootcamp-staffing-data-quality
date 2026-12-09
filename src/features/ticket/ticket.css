@@ -3,7 +3,7 @@
 .ai h3 { font-size: 17px; display: flex; align-items: center; gap: 8px; }
 .ai .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--fgreen); }
 .q { margin-top: 26px; }
-.q p { margin: 0 0 10px; }
+.q p { margin: 0 0 10px; font-size: 15px; } /* same size as the "Open roles" heading */
 .q .row { gap: 8px; }
 .opt { min-height: 38px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--dbark-edge); background: var(--bg); color: var(--ink); font-size: 14px; }
 .opt:hover { border-color: var(--spruce-edge); box-shadow: inset 0 0 0 1px var(--spruce-edge); }
@@ -40,6 +40,7 @@
 
 /* Editable two-line page header (TicketHeader). Font sizes come from the shared band, same as the other steps. */
 .th { display: flex; align-items: flex-start; gap: 12px; }
+.band .th-client { margin-top: 2px; }
 .th-pen { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--dbark-edge); border-radius: 4px; background: none; color: var(--ink); margin-top: -6px; }
 .th-pen:hover { border-color: var(--ink); }
 .th-fields { display: grid; gap: 10px; max-width: 560px; }

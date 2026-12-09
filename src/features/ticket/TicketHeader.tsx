@@ -8,8 +8,8 @@ interface Props {
 }
 
 /**
- * The ticket step's page header: a two-line title the user can edit.
- * Until the user saves their own text, both lines follow the ticket's fields.
+ * The ticket step's page header: role, details and client, all editable.
+ * Until the user saves their own text, the lines follow the ticket's fields.
  */
 export default function TicketHeader({ ticket }: Props) {
   const [saved, setSaved] = useState<HeaderLines | null>(null);
@@ -29,7 +29,11 @@ export default function TicketHeader({ ticket }: Props) {
 
   const save = () => {
     if (!draft) return;
-    setSaved({ title: draft.title.trim() || headerLines(ticket).title, subtitle: draft.subtitle.trim() });
+    setSaved({
+      title: draft.title.trim() || headerLines(ticket).title,
+      subtitle: draft.subtitle.trim(),
+      client: draft.client.trim(),
+    });
     setDraft(null);
   };
 
@@ -55,12 +59,21 @@ export default function TicketHeader({ ticket }: Props) {
             />
           </div>
           <div className="f">
-            <label htmlFor="th-subtitle">Subtitle</label>
+            <label htmlFor="th-subtitle">Details</label>
             <input
               id="th-subtitle"
               value={draft.subtitle}
               placeholder="Optional"
               onChange={(e) => setDraft({ ...draft, subtitle: e.target.value })}
+            />
+          </div>
+          <div className="f">
+            <label htmlFor="th-client">Client</label>
+            <input
+              id="th-client"
+              value={draft.client}
+              placeholder="Optional"
+              onChange={(e) => setDraft({ ...draft, client: e.target.value })}
             />
           </div>
         </div>
@@ -81,6 +94,7 @@ export default function TicketHeader({ ticket }: Props) {
       <div>
         <h1 className="th-title">{shown.title}</h1>
         {shown.subtitle && <p className="th-sub">{shown.subtitle}</p>}
+        {shown.client && <p className="th-client">{shown.client}</p>}
       </div>
       <button
         type="button"

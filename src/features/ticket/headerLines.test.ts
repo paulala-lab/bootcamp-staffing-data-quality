@@ -14,6 +14,7 @@ describe('headerLines', () => {
     expect(headerLines(t)).toEqual({
       title: 'UX Designer',
       subtitle: 'Munich, hybrid · Senior · English, German (nice-to-have) · 60% FTE',
+      client: 'Automotive OEM (confidential)',
     });
   });
 
