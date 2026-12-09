@@ -3,13 +3,17 @@ import { freshness, rank, score } from './match';
 import { parseRequest } from './parseRequest';
 import { PEOPLE } from '../data/people';
 import { SAMPLE_REQUEST } from '../data/sample';
-import type { Person, Ticket } from '../types';
+import type { Person, RoleNeed } from '../types';
+import { roleNeed } from './ticket';
 
-/** The sample ticket with every question answered with its first option. */
-function sampleTicket(): Ticket {
+/** The sample ticket's only role, with every question answered with its first option. */
+function sampleTicket(): RoleNeed {
   const { ticket, questions } = parseRequest(SAMPLE_REQUEST);
-  for (const q of questions) ticket[q.field] = q.options[0];
-  return ticket;
+  for (const q of questions) {
+    if (q.field === 'role') ticket.roles[0].role = q.options[0];
+    else ticket[q.field] = q.options[0];
+  }
+  return roleNeed(ticket, 0);
 }
 
 const person = (name: string): Person => {

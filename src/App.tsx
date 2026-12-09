@@ -4,7 +4,7 @@ import { SAMPLE_REQUEST } from './data/sample';
 import { PEOPLE } from './data/people';
 import { parseRequest } from './lib/parseRequest';
 import { rank } from './lib/match';
-import { ticketTitle } from './lib/ticket';
+import { roleLabel, roleNeed, ticketTitle } from './lib/ticket';
 import RequestStep from './components/RequestStep';
 import TicketStep from './components/TicketStep';
 import PublishedStep from './components/PublishedStep';
@@ -19,23 +19,35 @@ export default function App() {
   const [ticket, setTicket] = useState<Ticket | null>(null);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [nudged, setNudged] = useState<string[]>([]);
+  /** Which role the talent panel shows. */
+  const [activeRole, setActiveRole] = useState(0);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [step]);
 
-  const ranked = useMemo(() => (ticket ? rank(PEOPLE, ticket) : []), [ticket]);
+  /** One ranking per open role. */
+  const rankings = useMemo(
+    () => (ticket ? ticket.roles.map((_, i) => rank(PEOPLE, roleNeed(ticket, i))) : []),
+    [ticket],
+  );
+  const shown = Math.min(activeRole, Math.max(0, rankings.length - 1));
 
   const createTicket = () => {
     if (!raw.trim()) return;
     const result = parseRequest(raw);
     setTicket(result.ticket);
     setQuestions(result.questions);
+    setActiveRole(0);
     setStep(2);
   };
 
   const answer = (q: Question, option: string) => {
-    setTicket((t) => (t ? { ...t, [q.field]: option } : t));
+    setTicket((t) => {
+      if (!t) return t;
+      if (q.field !== 'role') return { ...t, [q.field]: option };
+      return { ...t, roles: t.roles.map((r, i) => (i === 0 ? { ...r, role: option } : r)) };
+    });
     setQuestions((qs) => qs.filter((x) => x.id !== q.id));
   };
 
@@ -98,17 +110,21 @@ export default function App() {
               questions={questions}
               raw={raw}
               onChange={setTicket}
+              onRoleAdded={(i) => setActiveRole(i)}
               onAnswer={answer}
               onBack={() => setStep(1)}
               onPublish={() => setStep(3)}
             />
           )}
-          {step === 3 && ticket && <PublishedStep ticket={ticket} shortlist={ranked.slice(0, 3)} onNew={startOver} />}
+          {step === 3 && ticket && <PublishedStep ticket={ticket} shortlists={rankings.map((r) => r.slice(0, 3))} onNew={startOver} />}
         </section>
         <aside>
           <TalentPanel
             step={step}
-            ranked={ranked}
+            ranked={rankings[shown] || []}
+            roles={ticket ? ticket.roles.map(roleLabel) : []}
+            active={shown}
+            onPick={setActiveRole}
             nudged={nudged}
             onNudge={(name) => setNudged((n) => (n.includes(name) ? n : [...n, name]))}
           />

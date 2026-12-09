@@ -1,4 +1,4 @@
-import type { ParseResult, Question, Ticket } from '../types';
+import type { OpenRole, ParseResult, Question, Ticket } from '../types';
 
 /**
  * Rule-based request parser. Pure on purpose: in a later challenge this is
@@ -30,16 +30,13 @@ export function parseRequest(text: string): ParseResult {
     project: '',
     priority: '',
     likelihood: '',
-    role: '',
-    sen: '',
     domain: '',
     start: '',
     alloc: '',
     dur: '',
     loc: '',
     lang: '',
-    must: [],
-    nice: [],
+    roles: [],
     team: '',
     contact: '',
   };
@@ -55,8 +52,10 @@ export function parseRequest(text: string): ParseResult {
   const contact = text.match(/contact(?: person)?\s*:?\s*([A-Z][^.\n]*)/i);
   ticket.contact = contact ? contact[1].trim() : '';
 
-  ticket.role = /ux|ui|design/.test(s) ? 'UX Designer' : /develop|engineer/.test(s) ? 'Software Engineer' : '';
-  ticket.sen = /\blead\b/.test(s) ? 'Lead' : /senior/.test(s) ? 'Senior' : /junior/.test(s) ? 'Junior' : '';
+  const role: OpenRole = { id: 'r1', role: '', sen: '', must: [], nice: [] };
+  ticket.roles.push(role);
+  role.role = /ux|ui|design/.test(s) ? 'UX Designer' : /develop|engineer/.test(s) ? 'Software Engineer' : '';
+  role.sen = /\blead\b/.test(s) ? 'Lead' : /senior/.test(s) ? 'Senior' : /junior/.test(s) ? 'Junior' : '';
   ticket.domain = /automotive|oem|car\b/.test(s) ? 'Automotive' : '';
   ticket.client = /confidential|oem/.test(s) ? 'Automotive OEM (confidential)' : '';
 
@@ -65,8 +64,8 @@ export function parseRequest(text: string): ParseResult {
     const isNice = /nice|plus|bonus/.test(sentence);
     for (const [re, skill] of SKILL_KEYWORDS) {
       if (!re.test(sentence)) continue;
-      if (ticket.must.includes(skill) || ticket.nice.includes(skill)) continue;
-      (isNice ? ticket.nice : ticket.must).push(skill);
+      if (role.must.includes(skill) || role.nice.includes(skill)) continue;
+      (isNice ? role.nice : role.must).push(skill);
     }
   }
 
@@ -74,7 +73,7 @@ export function parseRequest(text: string): ParseResult {
   const germanIsNice = /german[^.]*nice|nice[^.]*german/.test(s);
   if (/german/.test(s)) {
     ticket.lang = germanIsNice ? 'English; German nice-to-have' : 'English and German';
-    if (germanIsNice && !ticket.nice.includes('German')) ticket.nice.push('German');
+    if (germanIsNice && !role.nice.includes('German')) role.nice.push('German');
   } else {
     ticket.lang = 'English';
   }
@@ -162,7 +161,7 @@ export function parseRequest(text: string): ParseResult {
       options: ['50%', '75%', '100%'],
     });
 
-  if (!ticket.role) {
+  if (!role.role) {
     questions.push({
       id: 'role',
       field: 'role',

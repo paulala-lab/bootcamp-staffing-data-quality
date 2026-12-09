@@ -1,17 +1,18 @@
 import { useState } from 'react';
 import type { Ticket } from '../types';
 import type { RankedPerson } from '../lib/match';
-import { slackSummary, ticketTitle } from '../lib/ticket';
+import { roleLabel, slackSummary, ticketTitle } from '../lib/ticket';
 
 interface Props {
   ticket: Ticket;
-  shortlist: RankedPerson[];
+  /** Top matches, one list per role. */
+  shortlists: RankedPerson[][];
   onNew: () => void;
 }
 
-export default function PublishedStep({ ticket: t, shortlist, onNew }: Props) {
+export default function PublishedStep({ ticket: t, shortlists, onNew }: Props) {
   const [copyLabel, setCopyLabel] = useState('Copy summary');
-  const summary = slackSummary(t, shortlist);
+  const summary = slackSummary(t, shortlists);
 
   const copy = async () => {
     try {
@@ -28,14 +29,15 @@ export default function PublishedStep({ ticket: t, shortlist, onNew }: Props) {
     ['Domain', t.domain || '–'],
     ['Priority case', t.priority],
     ['Likelihood', t.likelihood],
-    ['Role', [t.sen, t.role].filter(Boolean).join(' ')],
     ['Start', t.start],
     ['Allocation', t.alloc],
     ['Duration', t.dur],
     ['Location', t.loc],
     ['Languages', t.lang],
-    ['Must-have', t.must.join(', ')],
-    ['Nice-to-have', t.nice.join(', ') || 'None'],
+    ...t.roles.map((r, i): [string, string] => [
+      `Role ${i + 1}`,
+      `${roleLabel(r)}. Must-have: ${r.must.join(', ')}${r.nice.length ? `. Nice-to-have: ${r.nice.join(', ')}` : ''}`,
+    ]),
     ['Team', t.team || 'Nobody yet'],
     ['Contact', t.contact || 'Not given'],
   ];

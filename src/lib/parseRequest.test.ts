@@ -5,11 +5,13 @@ import { SAMPLE_REQUEST } from '../data/sample';
 describe('parseRequest', () => {
   it('turns the sample request into the expected ticket and 6 questions', () => {
     const { ticket, questions } = parseRequest(SAMPLE_REQUEST);
+    const [role] = ticket.roles;
+    expect(ticket.roles).toHaveLength(1);
 
-    expect(ticket.must).toEqual(['Navigation', 'Instrument cluster', 'Design systems']);
-    expect(ticket.nice).toEqual(['German']);
-    expect(ticket.sen).toBe('Senior');
-    expect(ticket.role).toBe('UX Designer');
+    expect(role.must).toEqual(['Navigation', 'Instrument cluster', 'Design systems']);
+    expect(role.nice).toEqual(['German']);
+    expect(role.sen).toBe('Senior');
+    expect(role.role).toBe('UX Designer');
     expect(ticket.client).toBe('Automotive OEM (confidential)');
     expect(ticket.domain).toBe('Automotive');
     expect(ticket.loc).toBe('Munich, hybrid');
@@ -30,13 +32,13 @@ describe('parseRequest', () => {
     const { ticket, questions } = parseRequest(
       'Lead engineer in Berlin, start ASAP, 80%, 6 months. Figma is a plus. Priority case, contract signed.',
     );
-    expect(ticket.role).toBe('Software Engineer');
-    expect(ticket.sen).toBe('Lead');
+    expect(ticket.roles[0].role).toBe('Software Engineer');
+    expect(ticket.roles[0].sen).toBe('Lead');
     expect(ticket.start).toBe('21 Dec 2026');
     expect(ticket.alloc).toBe('80%');
     expect(ticket.dur).toBe('6 months');
     expect(ticket.loc).toBe('Berlin');
-    expect(ticket.nice).toEqual(['Figma']);
+    expect(ticket.roles[0].nice).toEqual(['Figma']);
     expect(ticket.priority).toBe('Yes');
     expect(ticket.likelihood).toBe('100%');
     expect(questions).toEqual([]);
@@ -57,6 +59,6 @@ describe('parseRequest', () => {
   it('treats German as a requirement when it is not called nice', () => {
     const { ticket } = parseRequest('Senior UX designer, German required, Munich.');
     expect(ticket.lang).toBe('English and German');
-    expect(ticket.nice).not.toContain('German');
+    expect(ticket.roles[0].nice).not.toContain('German');
   });
 });

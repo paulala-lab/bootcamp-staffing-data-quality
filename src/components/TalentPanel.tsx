@@ -3,11 +3,15 @@ import { freshness, type RankedPerson } from '../lib/match';
 interface Props {
   step: 1 | 2 | 3;
   ranked: RankedPerson[];
+  /** Role labels; tabs appear when there are several. */
+  roles: string[];
+  active: number;
+  onPick: (i: number) => void;
   nudged: string[];
   onNudge: (name: string) => void;
 }
 
-export default function TalentPanel({ step, ranked, nudged, onNudge }: Props) {
+export default function TalentPanel({ step, ranked, roles, active, onPick, nudged, onNudge }: Props) {
   if (step === 1) {
     return (
       <div className="side">
@@ -25,6 +29,15 @@ export default function TalentPanel({ step, ranked, nudged, onNudge }: Props) {
       <p className="sub">
         {step === 3 ? 'Staffing makes the final call.' : 'Updates live as you edit the ticket. Staffing makes the final call.'} Fictional people.
       </p>
+      {roles.length > 1 && (
+        <div className="role-tabs" role="group" aria-label="Show matches for role">
+          {roles.map((label, i) => (
+            <button key={i} className={i === active ? 'on' : ''} aria-pressed={i === active} onClick={() => onPick(i)}>
+              {i + 1}. {label}
+            </button>
+          ))}
+        </div>
+      )}
       {list.length ? (
         list.map(({ person: p, result: r }) => {
           const f = freshness(p);

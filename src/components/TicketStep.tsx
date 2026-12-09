@@ -1,5 +1,5 @@
-import type { Question, Ticket, TicketField } from '../types';
-import { completeness, isFilled, missingFields } from '../lib/ticket';
+import type { OpenRole, Question, Ticket, TicketField } from '../types';
+import { completeness, isFilled, missingFields, newRole } from '../lib/ticket';
 import QuestionBox from './QuestionBox';
 import CompletenessMeter from './CompletenessMeter';
 import ChipInput from './ChipInput';
@@ -9,6 +9,8 @@ interface Props {
   questions: Question[];
   raw: string;
   onChange: (t: Ticket) => void;
+  /** Called with the new role's index, so the talent panel can switch to it. */
+  onRoleAdded: (index: number) => void;
   onAnswer: (q: Question, option: string) => void;
   onBack: () => void;
   onPublish: () => void;
@@ -16,10 +18,17 @@ interface Props {
 
 const SENIORITY = ['Junior', 'Mid', 'Senior', 'Lead'];
 
-export default function TicketStep({ ticket, questions, raw, onChange, onAnswer, onBack, onPublish }: Props) {
+export default function TicketStep({ ticket, questions, raw, onChange, onRoleAdded, onAnswer, onBack, onPublish }: Props) {
   const missing = missingFields(ticket);
   const left = missing.length + questions.length;
   const set = (field: TicketField, value: string) => onChange({ ...ticket, [field]: value });
+  const setRole = (i: number, patch: Partial<OpenRole>) =>
+    onChange({ ...ticket, roles: ticket.roles.map((r, j) => (j === i ? { ...r, ...patch } : r)) });
+  const addRole = () => {
+    onChange({ ...ticket, roles: [...ticket.roles, newRole()] });
+    onRoleAdded(ticket.roles.length);
+  };
+  const removeRole = (i: number) => onChange({ ...ticket, roles: ticket.roles.filter((_, j) => j !== i) });
 
   const field = (key: TicketField, label: string, opts: { full?: boolean; optional?: boolean; long?: boolean } = {}) => {
     const miss = !opts.optional && !isFilled(ticket[key]);
@@ -43,13 +52,13 @@ export default function TicketStep({ ticket, questions, raw, onChange, onAnswer,
     );
   };
 
-  const select = (key: TicketField, label: string, options: string[]) => (
-    <div className={`f${ticket[key] ? '' : ' miss'}`}>
-      <label htmlFor={`f-${key}`}>
+  const select = (id: string, label: string, options: string[], value: string, change: (v: string) => void) => (
+    <div className={`f${value ? '' : ' miss'}`}>
+      <label htmlFor={`f-${id}`}>
         {label}
-        {!ticket[key] && <span className="tag w">Missing</span>}
+        {!value && <span className="tag w">Missing</span>}
       </label>
-      <select id={`f-${key}`} value={ticket[key]} onChange={(e) => set(key, e.target.value)}>
+      <select id={`f-${id}`} value={value} onChange={(e) => change(e.target.value)}>
         {['', ...options].map((o) => (
           <option key={o} value={o}>
             {o || 'Select…'}
@@ -68,37 +77,67 @@ export default function TicketStep({ ticket, questions, raw, onChange, onAnswer,
           {field('client', 'Client')}
           {field('domain', 'Domain', { optional: true })}
           {field('project', 'Project', { full: true, long: true })}
-          {select('priority', 'Priority case', ['Yes', 'No'])}
+          {select('priority', 'Priority case', ['Yes', 'No'], ticket.priority, (v) => set('priority', v))}
           {field('likelihood', 'Likelihood')}
-          <h3 className="f full sec">Open role</h3>
-          {field('role', 'Role')}
-          {select('sen', 'Seniority', SENIORITY)}
           {field('start', 'Start date')}
           {field('alloc', 'Allocation')}
           {field('dur', 'Duration')}
           {field('loc', 'Location')}
           {field('lang', 'Languages', { full: true })}
+          <h3 className="f full sec">Open roles</h3>
+          {ticket.roles.map((r, i) => (
+            <fieldset className="f full role-card" key={r.id}>
+              <legend>
+                Role {i + 1}
+                {ticket.roles.length > 1 && (
+                  <button type="button" className="link" onClick={() => removeRole(i)}>
+                    Remove role {i + 1}
+                  </button>
+                )}
+              </legend>
+              <div className="grid">
+                <div className={`f${isFilled(r.role) ? '' : ' miss'}`}>
+                  <label htmlFor={`f-role-${r.id}`}>
+                    Role
+                    {!isFilled(r.role) && <span className="tag w">Missing</span>}
+                  </label>
+                  <input
+                    id={`f-role-${r.id}`}
+                    value={r.role}
+                    placeholder="Missing"
+                    onChange={(e) => setRole(i, { role: e.target.value })}
+                  />
+                </div>
+                {select(`sen-${r.id}`, 'Seniority', SENIORITY, r.sen, (sen) => setRole(i, { sen }))}
+                <div className="f full">
+                  <label id={`lbl-must-${r.id}`}>
+                    Must-have skills {i === 0 && <span className="tag aib">sorted by AI</span>}
+                    {!r.must.length && <span className="tag w">Missing</span>}
+                  </label>
+                  <ChipInput
+                    items={r.must}
+                    onChange={(must) => setRole(i, { must })}
+                    noun="must-have skill"
+                    highlight
+                    labelId={`lbl-must-${r.id}`}
+                  />
+                </div>
+                <div className="f full">
+                  <label id={`lbl-nice-${r.id}`}>Nice-to-have</label>
+                  <ChipInput
+                    items={r.nice}
+                    onChange={(nice) => setRole(i, { nice })}
+                    noun="nice-to-have skill"
+                    labelId={`lbl-nice-${r.id}`}
+                  />
+                </div>
+              </div>
+            </fieldset>
+          ))}
           <div className="f full">
-            <label id="lbl-must">
-              Must-have skills <span className="tag aib">sorted by AI</span>
-              {!ticket.must.length && <span className="tag w">Missing</span>}
-            </label>
-            <ChipInput
-              items={ticket.must}
-              onChange={(must) => onChange({ ...ticket, must })}
-              noun="must-have skill"
-              highlight
-              labelId="lbl-must"
-            />
-          </div>
-          <div className="f full">
-            <label id="lbl-nice">Nice-to-have</label>
-            <ChipInput
-              items={ticket.nice}
-              onChange={(nice) => onChange({ ...ticket, nice })}
-              noun="nice-to-have skill"
-              labelId="lbl-nice"
-            />
+            <button type="button" className="btn" onClick={addRole}>
+              + Add another role
+            </button>
           </div>
           <h3 className="f full sec">Context</h3>
           {field('team', 'Team already staffed', { full: true, long: true, optional: true })}

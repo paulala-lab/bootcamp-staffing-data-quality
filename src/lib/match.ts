@@ -1,4 +1,4 @@
-import type { Freshness, MatchResult, Person, Reason, Ticket } from '../types';
+import type { Freshness, MatchResult, Person, Reason, RoleNeed } from '../types';
 import { DAY_MS, TODAY, formatDayMonth, parseTicketDate } from './dates';
 
 /** Needed skill → skills that transfer to it. */
@@ -10,8 +10,8 @@ export const TRANSFERS: Record<string, string[]> = {
   'AI/conversational UI': ['Chatbots'],
 };
 
-/** How well a person fits a ticket, with reasons and availability. */
-export function score(person: Person, ticket: Ticket): MatchResult {
+/** How well a person fits one open role of a ticket, with reasons and availability. */
+export function score(person: Person, ticket: RoleNeed): MatchResult {
   let points = 0;
   let max = 0;
   const reasons: Reason[] = [];
@@ -90,8 +90,8 @@ export interface RankedPerson {
   result: MatchResult;
 }
 
-/** Everyone, best match first. */
-export function rank(people: Person[], ticket: Ticket): RankedPerson[] {
+/** Everyone, best match first, for one open role. */
+export function rank(people: Person[], ticket: RoleNeed): RankedPerson[] {
   return people
     .map((person) => ({ person, result: score(person, ticket) }))
     .sort((a, b) => b.result.pct - a.result.pct);

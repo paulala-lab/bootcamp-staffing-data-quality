@@ -109,6 +109,12 @@ textarea { width: 100%; min-height: 220px; border: 1px solid var(--spruce-edge);
 .f.full { grid-column: 1 / -1; }
 .f textarea { min-height: 88px; padding: 10px 12px; border: 1px solid var(--edge); border-radius: 6px; font-size: 16px; line-height: 1.5; }
 .f.miss textarea { border: 2px solid var(--warn); background: var(--warns); }
+.role-card { border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px 16px; margin: 0; }
+.role-card legend { display: flex; align-items: center; gap: 12px; padding: 0 6px; font-weight: 700; }
+.link { border: 0; background: none; padding: 4px 0; font-size: 14px; text-decoration: underline; color: var(--ink); }
+.role-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.role-tabs button { min-height: 36px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--dbark-edge); background: var(--bg); font-size: 14px; }
+.role-tabs button.on { background: var(--spruce); border-color: var(--spruce); color: var(--snow); font-weight: 700; }
 .f.sec { font-size: 15px; margin: 10px 0 -4px; padding-top: 14px; border-top: 1px solid var(--line); }
 .tag { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; margin-left: 6px; }
 .tag.aib { background: var(--accs); color: var(--ink); border: 1px solid var(--acc); }
