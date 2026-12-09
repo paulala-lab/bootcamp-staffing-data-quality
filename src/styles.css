@@ -107,6 +107,9 @@ textarea { width: 100%; min-height: 220px; border: 1px solid var(--spruce-edge);
 .f input, .f select { width: 100%; min-height: 44px; border: 1px solid var(--edge); border-radius: 6px; padding: 0 12px; background: var(--bg); font-size: 16px; }
 .f.miss input, .f.miss select { border: 2px solid var(--warn); background: var(--warns); }
 .f.full { grid-column: 1 / -1; }
+.f textarea { min-height: 88px; padding: 10px 12px; border: 1px solid var(--edge); border-radius: 6px; font-size: 16px; line-height: 1.5; }
+.f.miss textarea { border: 2px solid var(--warn); background: var(--warns); }
+.f.sec { font-size: 15px; margin: 10px 0 -4px; padding-top: 14px; border-top: 1px solid var(--line); }
 .tag { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; margin-left: 6px; }
 .tag.aib { background: var(--accs); color: var(--ink); border: 1px solid var(--acc); }
 .tag.w { background: var(--warns); color: var(--ink); border: 1px solid var(--warn); }

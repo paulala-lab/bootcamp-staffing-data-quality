@@ -24,6 +24,11 @@ export default function PublishedStep({ ticket: t, shortlist, onNew }: Props) {
 
   const rows: [string, string][] = [
     ['Client', t.client],
+    ['Project', t.project],
+    ['Domain', t.domain || '–'],
+    ['Priority case', t.priority],
+    ['Likelihood', t.likelihood],
+    ['Role', [t.sen, t.role].filter(Boolean).join(' ')],
     ['Start', t.start],
     ['Allocation', t.alloc],
     ['Duration', t.dur],
@@ -31,6 +36,8 @@ export default function PublishedStep({ ticket: t, shortlist, onNew }: Props) {
     ['Languages', t.lang],
     ['Must-have', t.must.join(', ')],
     ['Nice-to-have', t.nice.join(', ') || 'None'],
+    ['Team', t.team || 'Nobody yet'],
+    ['Contact', t.contact || 'Not given'],
   ];
 
   return (

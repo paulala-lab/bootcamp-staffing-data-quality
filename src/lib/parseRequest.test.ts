@@ -3,7 +3,7 @@ import { parseRequest } from './parseRequest';
 import { SAMPLE_REQUEST } from '../data/sample';
 
 describe('parseRequest', () => {
-  it('turns the sample request into the expected ticket and 4 questions', () => {
+  it('turns the sample request into the expected ticket and 6 questions', () => {
     const { ticket, questions } = parseRequest(SAMPLE_REQUEST);
 
     expect(ticket.must).toEqual(['Navigation', 'Instrument cluster', 'Design systems']);
@@ -15,7 +15,11 @@ describe('parseRequest', () => {
     expect(ticket.loc).toBe('Munich, hybrid');
     expect(ticket.lang).toBe('English; German nice-to-have');
 
-    expect(questions.map((q) => q.field)).toEqual(['start', 'alloc', 'dur', 'loc']);
+    expect(ticket.project).toMatch(/^They're redesigning the navigation/);
+    expect(ticket.team).toBe('Lena Hartmann (design director) and Omar Reyes (tech architect)');
+    expect(ticket.contact).toBe('Nora Field');
+
+    expect(questions.map((q) => q.field)).toEqual(['start', 'alloc', 'dur', 'loc', 'priority', 'likelihood']);
     // Ambiguous values are left empty until the question is answered.
     expect(ticket.start).toBe('');
     expect(ticket.alloc).toBe('');
@@ -24,7 +28,7 @@ describe('parseRequest', () => {
 
   it('reads clear values directly without asking', () => {
     const { ticket, questions } = parseRequest(
-      'Lead engineer in Berlin, start ASAP, 80%, 6 months. Figma is a plus.',
+      'Lead engineer in Berlin, start ASAP, 80%, 6 months. Figma is a plus. Priority case, contract signed.',
     );
     expect(ticket.role).toBe('Software Engineer');
     expect(ticket.sen).toBe('Lead');
@@ -33,7 +37,16 @@ describe('parseRequest', () => {
     expect(ticket.dur).toBe('6 months');
     expect(ticket.loc).toBe('Berlin');
     expect(ticket.nice).toEqual(['Figma']);
+    expect(ticket.priority).toBe('Yes');
+    expect(ticket.likelihood).toBe('100%');
     expect(questions).toEqual([]);
+  });
+
+  it('reads a stated likelihood without mixing it up with allocation', () => {
+    const { ticket } = parseRequest('Senior designer, 60%, likelihood 75%, not a priority.');
+    expect(ticket.alloc).toBe('60%');
+    expect(ticket.likelihood).toBe('75%');
+    expect(ticket.priority).toBe('No');
   });
 
   it('asks for the role when it cannot tell', () => {

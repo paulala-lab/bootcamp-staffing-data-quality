@@ -3,6 +3,9 @@ import type { RankedPerson } from './match';
 
 /** Fields that must be filled before publishing, with their labels. */
 export const REQUIRED: [TicketField, string][] = [
+  ['project', 'Project'],
+  ['priority', 'Priority case'],
+  ['likelihood', 'Likelihood'],
   ['role', 'Role'],
   ['sen', 'Seniority'],
   ['start', 'Start date'],
@@ -37,14 +40,32 @@ export function ticketTitle(t: Ticket): string {
   );
 }
 
+/** Slack post in the same shape as a detailed staffing ticket. */
 export function slackSummary(t: Ticket, shortlist: RankedPerson[]): string {
+  const yn = t.priority === 'Yes' ? 'Y' : t.priority === 'No' ? 'N' : '';
   return [
-    `:briefcase: New opportunity: ${ticketTitle(t)}`,
-    `Client: ${t.client}`,
-    `Start ${t.start} · ${t.alloc} · ${t.dur} · ${t.loc}`,
-    `Must-have: ${t.must.join(', ')}`,
-    `Nice-to-have: ${t.nice.join(', ') || 'none'}`,
-    `Languages: ${t.lang}`,
+    `Staffing ticket: ${ticketTitle(t)}${t.priority === 'Yes' ? ' :star:' : ''}`,
+    '',
+    `*Client: ${t.client}`,
+    `*Project: ${t.project}`,
+    `*Domain: ${t.domain}`,
+    `*Priority case: ${yn}`,
+    `*Start date: ${t.start}`,
+    `*Duration: ${t.dur}`,
+    `*Allocation: ${t.alloc}`,
+    `*Language: ${t.lang}`,
+    `*Location: ${t.loc}`,
+    '',
+    '*Skills/Roles (open)',
+    `1. ${t.role}${t.sen ? ', ' + t.sen.toLowerCase() : ''}`,
+    ...t.must.map((m) => `* ${m}`),
+    ...(t.nice.length ? [`* Nice to have: ${t.nice.join(', ')}`] : []),
+    '',
+    '*Team (already staffed, for context)',
+    t.team || 'Nobody yet',
+    '',
+    `Likelihood: ${t.likelihood}`,
+    `Contact: ${t.contact || 'not given'}`,
     `AI shortlist: ${shortlist.map((r) => `${r.person.name} (${r.result.pct}%)`).join(', ')}`,
   ].join('\n');
 }

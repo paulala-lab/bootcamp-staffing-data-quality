@@ -17,6 +17,9 @@ const SKILL_KEYWORDS: [RegExp, string][] = [
 ];
 
 const CITIES = /munich|berlin|helsinki|tampere|stockholm|london/;
+const PROJECT = /redesign|building|\bgoal\b|\bproject\b|in tandem|working (on|with)/i;
+const TEAM = /already (on|in) the team|already staffed/i;
+const TEAM_PREFIX = /^.*?(already (on|in) the team|already staffed)\s*:?\s*/i;
 
 export function parseRequest(text: string): ParseResult {
   const s = text.toLowerCase();
@@ -24,6 +27,9 @@ export function parseRequest(text: string): ParseResult {
   const questions: Question[] = [];
   const ticket: Ticket = {
     client: '',
+    project: '',
+    priority: '',
+    likelihood: '',
     role: '',
     sen: '',
     domain: '',
@@ -34,7 +40,20 @@ export function parseRequest(text: string): ParseResult {
     lang: '',
     must: [],
     nice: [],
+    team: '',
+    contact: '',
   };
+
+  // Context sentences, kept in the requester's own words (original case).
+  const raw = text
+    .split(/(?<=[.!?])\s+|\n+/)
+    .map((x) => x.trim())
+    .filter(Boolean);
+  ticket.project = raw.filter((x) => PROJECT.test(x)).join(' ');
+  const teamSentence = raw.find((x) => TEAM.test(x));
+  ticket.team = teamSentence ? teamSentence.replace(TEAM_PREFIX, '').replace(/\.$/, '') : '';
+  const contact = text.match(/contact(?: person)?\s*:?\s*([A-Z][^.\n]*)/i);
+  ticket.contact = contact ? contact[1].trim() : '';
 
   ticket.role = /ux|ui|design/.test(s) ? 'UX Designer' : /develop|engineer/.test(s) ? 'Software Engineer' : '';
   ticket.sen = /\blead\b/.test(s) ? 'Lead' : /senior/.test(s) ? 'Senior' : /junior/.test(s) ? 'Junior' : '';
@@ -119,6 +138,29 @@ export function parseRequest(text: string): ParseResult {
       options: [`${base}, 1 day on site`, `${base}, 2-3 days on site`, 'Fully remote'],
     });
   }
+
+  // Priority case
+  if (/not a priority|low priority/.test(s)) ticket.priority = 'No';
+  else if (/priority|urgent|strategic/.test(s)) ticket.priority = 'Yes';
+  else
+    questions.push({
+      id: 'priority',
+      field: 'priority',
+      prompt: 'Is this a priority case for staffing?',
+      options: ['Yes', 'No'],
+    });
+
+  // Likelihood
+  const likely = s.match(/(?:likelihood|likely|chance)\D{0,12}(\d{2,3})\s*%|(\d{2,3})\s*%\s*(?:likely|likelihood|chance|sure)/);
+  if (likely) ticket.likelihood = `${likely[1] || likely[2]}%`;
+  else if (/signed|confirmed|\bwon\b/.test(s)) ticket.likelihood = '100%';
+  else
+    questions.push({
+      id: 'likelihood',
+      field: 'likelihood',
+      prompt: 'How likely is this deal to close?',
+      options: ['50%', '75%', '100%'],
+    });
 
   if (!ticket.role) {
     questions.push({

@@ -1,6 +1,12 @@
 /** A structured staffing ticket. Text fields are empty strings when unknown. */
 export interface Ticket {
   client: string;
+  /** What the project is and how the work is set up. */
+  project: string;
+  /** Priority case: '' | 'Yes' | 'No' */
+  priority: string;
+  /** How likely the deal is to close, e.g. '75%'. */
+  likelihood: string;
   role: string;
   /** Seniority: '' | 'Junior' | 'Mid' | 'Senior' | 'Lead' */
   sen: string;
@@ -12,10 +18,28 @@ export interface Ticket {
   lang: string;
   must: string[];
   nice: string[];
+  /** People already staffed, for context. Optional. */
+  team: string;
+  /** Who to ask about the case. Optional. */
+  contact: string;
 }
 
 /** Text fields of the ticket that a form input or a question can fill. */
-export type TicketField = 'client' | 'role' | 'sen' | 'start' | 'alloc' | 'dur' | 'loc' | 'lang';
+export type TicketField =
+  | 'client'
+  | 'project'
+  | 'domain'
+  | 'priority'
+  | 'likelihood'
+  | 'role'
+  | 'sen'
+  | 'start'
+  | 'alloc'
+  | 'dur'
+  | 'loc'
+  | 'lang'
+  | 'team'
+  | 'contact';
 
 /** A follow-up question from the assistant. Picking an option fills `field`. */
 export interface Question {
