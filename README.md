@@ -1,6 +1,6 @@
 # bootcamp-staffing-data-quality
 
-**Live URL:** _add after the first Vercel deploy_
+**Live URL:** https://bootcamp-staffing-data-quality.vercel.app
 
 Futurice internal training
 
