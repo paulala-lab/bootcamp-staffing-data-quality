@@ -22,3 +22,65 @@
 .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .nudge { font-size: 12px; font-weight: 700; border: 1.5px solid var(--warn); color: var(--ink); background: var(--warns); border-radius: 99px; padding: 2px 10px; min-height: 26px; }
 .empty { border: 1px dashed var(--edge); border-radius: 8px; padding: 28px 20px; color: var(--mute); text-align: center; }
+
+/* Growth colour: Juniper tint (brand). Ready = Futurice Green tint, gaps = Dawn Rose. */
+.side, .profile {
+  --grows: light-dark(color-mix(in srgb, var(--juniper) 24%, var(--snow)), color-mix(in srgb, var(--juniper) 38%, var(--pitch)));
+}
+.pill.fit-ready, .pill.v-strong, .pill.v-solid { background: var(--oks); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ok); }
+.pill.fit-growth, .pill.v-grow { background: var(--grows); color: var(--ink); box-shadow: inset 0 0 0 1px var(--juniper); }
+.pill.v-gap { background: var(--warns); color: var(--ink); box-shadow: inset 0 0 0 1px var(--warn); }
+
+/* Rank-by switch */
+.modes { display: flex; border: 1px solid var(--dbark-edge); border-radius: 99px; overflow: hidden; background: var(--bg); }
+.modes button { flex: 1; min-height: 36px; border: 0; background: none; font-size: 14px; }
+.modes button + button { border-left: 1px solid var(--line); }
+.modes button.on { background: var(--spruce); color: var(--snow); font-weight: 700; }
+.mode-hint { font-size: 13px; color: var(--mute); margin: 6px 2px 12px; }
+
+/* The whole card opens the profile; the name button is stretched over it. */
+.person { position: relative; cursor: pointer; transition: border-color 0.15s; }
+.person:hover { border-color: var(--juniper); }
+.open { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; text-align: left; color: inherit; }
+.open::after { content: ''; position: absolute; inset: 0; border-radius: 6px; }
+.open:focus-visible { outline: none; }
+.person:has(.open:focus-visible) { outline: 2px solid var(--acc); outline-offset: 2px; }
+.person .nudge, .person .role-tabs { position: relative; z-index: 1; }
+.meta.first { margin: 0 0 8px; }
+
+/* Profile popup */
+.profile { width: min(620px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
+.profile::backdrop { background: rgb(15 15 15 / 0.5); }
+.profile-in { padding: 22px 24px 20px; }
+.profile-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.profile h2 { font-size: 1.6rem; }
+.profile .t { font-size: 14px; color: var(--mute); margin: 4px 0 0; }
+.profile .close { border: 1px solid var(--line); background: var(--bg); width: 40px; height: 40px; border-radius: 4px; font-size: 22px; line-height: 1; flex: none; }
+.profile .meta { align-items: center; }
+.profile .big { font-size: 1.75rem; margin-right: 4px; }
+.profile .bio { margin: 12px 0 0; }
+.profile .callout { background: var(--grows); border-left: 4px solid var(--juniper); padding: 10px 14px; margin: 14px 0 0; font-size: 15px; }
+.profile section { margin-top: 20px; }
+.profile h3 { font-size: 15px; margin-bottom: 8px; }
+.profile h3 small { font-weight: 400; color: var(--mute); margin-left: 6px; }
+.skills { width: 100%; border-collapse: collapse; font-size: 14px; }
+.skills th, .skills td { text-align: left; padding: 8px 6px; border-top: 1px solid var(--line); vertical-align: middle; }
+.skills thead th { border-top: 0; font-size: 12px; color: var(--mute); font-weight: 700; }
+.skills tbody th small { display: block; font-weight: 400; color: var(--mute); }
+.dots { display: inline-flex; align-items: center; gap: 3px; }
+.dots b { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--edge); }
+.dots.skill b.on { background: var(--spruce-edge); border-color: var(--spruce-edge); }
+.dots.interest b { border-radius: 2px; }
+.dots.interest b.on { background: var(--juniper); border-color: var(--juniper); }
+.dots small { margin-left: 6px; font-size: 12px; color: var(--mute); }
+.goals, .projects { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }
+.goals li { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--line); }
+.goals li.hit { background: var(--grows); border-color: var(--juniper); }
+.goals li.off { color: var(--mute); }
+.goals li p { margin: 2px 0 0; font-size: 13px; }
+.goals .pill, .projects .pill { flex: none; }
+.goals li.off .pill { background: none; }
+.projects li { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
+.projects li:not(.hit) { color: var(--mute); }
+.profile footer { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.profile .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

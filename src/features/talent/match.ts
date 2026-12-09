@@ -1,5 +1,6 @@
-import type { Freshness, MatchResult, Person, Reason, RoleNeed } from '../../shared/types';
+import type { Freshness, Person, Reason, RoleNeed } from '../../shared/types';
 import { DAY_MS, TODAY, formatDayMonth, parseTicketDate } from '../../shared/dates';
+import type { Goal, GoalMatch, Level, SkillRow, TalentMatch, TalentProfile } from './profile';
 
 /** Needed skill → skills that transfer to it. */
 export const TRANSFERS: Record<string, string[]> = {
@@ -9,6 +10,7 @@ export const TRANSFERS: Record<string, string[]> = {
   'Design systems': ['Component libraries'],
   'AI/conversational UI': ['Chatbots'],
   'LLMs & agents': ['AI/conversational UI', 'Chatbots'],
+  'Service design': ['User research'],
 };
 
 export type RoleFamily = 'design' | 'engineering' | 'data';
@@ -34,11 +36,53 @@ const adjacent = (a: RoleFamily, b: RoleFamily) =>
 /** Highest score for someone who does a different kind of work than the role asks for. */
 const OFF_ROLE_CAP = 30;
 
-/** How well a person fits one open role of a ticket, with reasons and availability. */
-export function score(person: Person, ticket: RoleNeed): MatchResult {
+/**
+ * How much growth counts in each ranking. A growth opportunity on a must-have is worth 2 points
+ * and a full skill match 3, so in the balanced ranking (×0.5) growth is worth a third of a skill:
+ * it lifts keen people above equally skilled ones, but experts still come first.
+ */
+export const GROWTH_WEIGHT = { fit: 0, balanced: 0.5, growth: 1.5 } as const;
+export type RankMode = keyof typeof GROWTH_WEIGHT;
+
+/** 0 = doesn't have the skill. */
+export function levelOf(p: TalentProfile, skill: string): 0 | Level {
+  return p.skills.includes(skill) ? (p.level[skill] ?? 2) : 0;
+}
+
+/** Explicit interest first; then growth goals and personal goals count as high interest. */
+export function interestOf(p: TalentProfile, skill: string): Level {
+  if (p.interest[skill]) return p.interest[skill];
+  if (p.growthGoals.includes(skill) || p.goals.some((g) => g.about.includes(skill))) return 3;
+  return p.skills.includes(skill) ? 2 : 1;
+}
+
+/** A skill the role needs that the person is new to but keen on. */
+const isGrowth = (p: TalentProfile, skill: string) => levelOf(p, skill) <= 1 && interestOf(p, skill) === 3;
+
+/** Does this goal relate to the role, and why. Strong: a must-have or the role itself. Fits: a nice-to-have or the domain. */
+export function matchGoal(goal: Goal, need: RoleNeed): GoalMatch {
+  const must = goal.about.find((a) => need.must.includes(a));
+  if (must) return { goal, strength: 'strong', why: `The role needs ${must}.` };
+  if (need.role && goal.about.includes(need.role)) return { goal, strength: 'strong', why: `It's a ${need.role} role.` };
+  const nice = goal.about.find((a) => need.nice.includes(a));
+  if (nice) return { goal, strength: 'fits', why: `${nice} is a nice-to-have here.` };
+  if (need.domain && goal.about.includes(need.domain)) return { goal, strength: 'fits', why: `The project is in ${need.domain}.` };
+  if (need.sen === 'Lead' && goal.about.includes('Lead')) return { goal, strength: 'fits', why: "It's a lead role." };
+  return { goal, strength: 'none', why: '' };
+}
+
+const STRENGTH_ORDER = { strong: 0, fits: 1, none: 2 };
+
+/** How well a person fits one open role of a ticket, with reasons, growth and goals. */
+export function score(person: TalentProfile, ticket: RoleNeed): TalentMatch {
   let points = 0;
   let max = 0;
+  /** Growth points: kept apart so each ranking can weigh them differently. */
+  let growth = 0;
   const reasons: Reason[] = [];
+  const skills: SkillRow[] = [];
+  let mustCovered = 0;
+  let mustGrowth = false;
 
   // Role type: a designer is not a match for an engineering role, however many skills overlap.
   let offRole = false;
@@ -57,27 +101,48 @@ export function score(person: Person, ticket: RoleNeed): MatchResult {
     }
   }
 
-  for (const skill of ticket.must) {
-    max += 3;
-    if (person.skills.includes(skill)) {
-      points += 3;
-      reasons.push({ kind: 'ok', text: skill });
+  const rate = (skill: string, mustHave: boolean) => {
+    let level = levelOf(person, skill);
+    const interest = interestOf(person, skill);
+    const weight = mustHave ? 3 : 1;
+    max += weight;
+    let verdict: SkillRow['verdict'] = 'gap';
+    if (level === 3) {
+      points += weight;
+      verdict = 'strong';
+      reasons.push({ kind: 'ok', text: mustHave ? `${skill} (expert)` : `${skill} (nice-to-have)` });
+    } else if (level === 2) {
+      points += weight * (mustHave ? 0.85 : 1);
+      verdict = 'solid';
+      reasons.push({ kind: 'ok', text: mustHave ? skill : `${skill} (nice-to-have)` });
     } else {
-      const from = (TRANSFERS[skill] || []).find((t) => person.skills.includes(t));
+      // Only a solid or expert skill transfers.
+      const from = level ? undefined : (TRANSFERS[skill] || []).find((t) => levelOf(person, t) >= 2);
+      if (level === 1) points += weight * 0.5;
       if (from) {
-        points += 1.5;
+        points += weight * 0.5;
+        verdict = 'transfer';
         reasons.push({ kind: 'tr', text: `${from} transfers to ${skill}` });
       }
+      if (isGrowth(person, skill)) {
+        growth += mustHave ? 2 : 0.5;
+        if (mustHave) mustGrowth = true;
+        if (verdict === 'gap') verdict = 'grow';
+        reasons.push({ kind: 'gr', text: `Wants to grow in ${skill}` });
+      }
     }
-  }
-
-  for (const skill of ticket.nice) {
-    max += 1;
-    if (person.skills.includes(skill) || person.languages.includes(skill)) {
+    if (mustHave && (verdict === 'strong' || verdict === 'solid')) mustCovered++;
+    // Languages in the nice-to-haves (e.g. German) are checked against languages, not skills.
+    if (!mustHave && verdict === 'gap' && person.languages.includes(skill)) {
       points += 1;
+      level = 2;
+      verdict = 'solid';
       reasons.push({ kind: 'ok', text: `${skill} (nice-to-have)` });
     }
-  }
+    skills.push({ skill, level, interest, verdict, mustHave });
+  };
+  ticket.must.forEach((s) => rate(s, true));
+  ticket.nice.forEach((s) => rate(s, false));
 
   max += 2;
   let availability: string;
@@ -103,21 +168,47 @@ export function score(person: Person, ticket: RoleNeed): MatchResult {
     reasons.push({ kind: 'no', text: `Only ${person.capacity}% capacity` });
   }
 
-  const goal = person.growthGoals.find((g) => ticket.must.includes(g) || ticket.nice.includes(g));
-  if (goal) {
-    points += 1;
-    reasons.push({ kind: 'gr', text: `Wants to grow in ${goal}` });
-  }
-
   if (/and german/i.test(ticket.lang) && !person.languages.includes('German')) {
     points -= 2;
     reasons.push({ kind: 'no', text: 'No German' });
   }
 
-  const raw = max ? Math.round((points / max) * 100) : 0;
-  const pct = Math.max(0, Math.min(offRole ? OFF_ROLE_CAP : 98, raw));
-  return { pct, reasons, availability };
+  // Personal goals this role helps with count as growth too.
+  const goals = person.goals
+    .map((g) => matchGoal(g, ticket))
+    .sort((a, b) => STRENGTH_ORDER[a.strength] - STRENGTH_ORDER[b.strength]);
+  growth += Math.min(1, goals.reduce((sum, g) => sum + (g.strength === 'strong' ? 0.5 : g.strength === 'fits' ? 0.25 : 0), 0));
+
+  const cap = offRole ? OFF_ROLE_CAP : 98;
+  const pctFor = (mode: RankMode) =>
+    max ? Math.max(0, Math.min(cap, Math.round(((points + GROWTH_WEIGHT[mode] * growth) / max) * 100))) : 0;
+
+  const mustTotal = ticket.must.length;
+  const fit = mustTotal && mustCovered === mustTotal ? 'ready' : mustGrowth ? 'growth' : 'partial';
+
+  const relevant = new Set([...ticket.must, ...ticket.nice]);
+  const relevantProjects = person.projects
+    .filter((p) => p.skills.some((s) => relevant.has(s)) || (ticket.domain && p.domain === ticket.domain))
+    .sort((a, b) => b.year - a.year);
+
+  return {
+    pct: pctFor('balanced'),
+    fitPct: pctFor('fit'),
+    growthPct: pctFor('growth'),
+    reasons,
+    availability,
+    fit,
+    mustCovered,
+    mustTotal,
+    skills,
+    goals,
+    relevantProjects,
+  };
 }
+
+/** The score a ranking mode sorts by. */
+export const pctFor = (r: TalentMatch, mode: RankMode) =>
+  mode === 'fit' ? r.fitPct : mode === 'growth' ? r.growthPct : r.pct;
 
 /** Profile freshness from days since the last update. */
 export function freshness(person: Person): Freshness {
@@ -128,15 +219,15 @@ export function freshness(person: Person): Freshness {
 }
 
 export interface RankedPerson {
-  person: Person;
-  result: MatchResult;
+  person: TalentProfile;
+  result: TalentMatch;
 }
 
-/** Everyone, best match first, for one open role. */
-export function rank(people: Person[], ticket: RoleNeed): RankedPerson[] {
+/** Everyone, best match first, for one open role. `mode` decides how much growth counts. */
+export function rank(people: TalentProfile[], ticket: RoleNeed, mode: RankMode = 'balanced'): RankedPerson[] {
   return people
     .map((person) => ({ person, result: score(person, ticket) }))
-    .sort((a, b) => b.result.pct - a.result.pct);
+    .sort((a, b) => pctFor(b.result, mode) - pctFor(a.result, mode));
 }
 
 export { TODAY };

@@ -1,7 +1,10 @@
-import type { Person } from '../../shared/types';
+import type { TalentProfile } from './profile';
 
-/** Fictional people for the bootcamp demo. The repo is public: never put real names here. */
-export const PEOPLE: Person[] = [
+/**
+ * Fictional people for the bootcamp demo. The repo is public: never put real names,
+ * clients or projects here.
+ */
+export const PEOPLE: TalentProfile[] = [
   {
     name: 'Mira Kowalski',
     title: 'Senior UX Designer',
@@ -12,6 +15,21 @@ export const PEOPLE: Person[] = [
     capacity: 100,
     updatedDaysAgo: 40,
     growthGoals: ['Navigation'],
+    years: 9,
+    bio: 'Likes dense, safety-critical in-car UI and making it calm.',
+    level: { 'Instrument cluster': 3, 'Automotive HMI': 3, 'Design systems': 2, Figma: 3 },
+    interest: { 'Design systems': 2, 'User research': 2 },
+    goals: [
+      { text: 'Own the navigation experience of a car end to end', about: ['Navigation', 'Automotive'] },
+      { text: 'Lead a design system for a whole vehicle platform', about: ['Design systems', 'Lead'] },
+      { text: 'Present work directly to client leadership', about: ['Stakeholders'] },
+      { text: 'Try a project outside automotive', about: ['Finance', 'Energy', 'Health'] },
+    ],
+    projects: [
+      { name: 'Truck dashboard redesign', domain: 'Automotive', year: 2025, role: 'UX lead', skills: ['Instrument cluster', 'Automotive HMI'] },
+      { name: 'EV charging app', domain: 'Mobility', year: 2024, role: 'UX designer', skills: ['Mobility apps', 'Design systems'] },
+      { name: 'Infotainment pattern library', domain: 'Automotive', year: 2023, role: 'UX designer', skills: ['Design systems', 'Automotive HMI'] },
+    ],
   },
   {
     name: 'Felix Huber',
@@ -23,6 +41,18 @@ export const PEOPLE: Person[] = [
     capacity: 100,
     updatedDaysAgo: 390,
     growthGoals: [],
+    years: 11,
+    bio: 'Maps nerd. Profile not updated for over a year.',
+    level: { Navigation: 3, 'Maps & location': 3, 'Mobility apps': 2 },
+    interest: {},
+    goals: [
+      { text: 'Mentor a junior designer', about: ['Mentoring'] },
+      { text: 'Work on public transport', about: ['Mobility', 'Public sector'] },
+    ],
+    projects: [
+      { name: 'City bike map', domain: 'Mobility', year: 2023, role: 'Senior designer', skills: ['Maps & location', 'Navigation'] },
+      { name: 'Ride-hailing driver app', domain: 'Mobility', year: 2022, role: 'UX designer', skills: ['Mobility apps', 'Navigation'] },
+    ],
   },
   {
     name: 'Hanna Virtanen',
@@ -35,17 +65,46 @@ export const PEOPLE: Person[] = [
     updatedDaysAgo: 30,
     growthGoals: [],
     alsoProposedFor: 'Truck OEM pitch',
+    years: 8,
+    bio: 'Prototypes everything in code, from knobs to touch screens.',
+    level: { 'Embedded UI': 3, Prototyping: 3, Navigation: 2, 'Automotive HMI': 2 },
+    interest: { 'Design systems': 3 },
+    goals: [
+      { text: 'Build a design system for embedded screens', about: ['Design systems', 'Embedded UI'] },
+      { text: 'Learn German well enough for client meetings', about: ['German'] },
+      { text: 'Work on an AI-powered product', about: ['LLMs & agents', 'AI/conversational UI'] },
+    ],
+    projects: [
+      { name: 'Forklift touch display', domain: 'Industrial', year: 2025, role: 'Interaction designer', skills: ['Embedded UI', 'Prototyping'] },
+      { name: 'Bus driver navigation', domain: 'Automotive', year: 2024, role: 'Interaction designer', skills: ['Navigation', 'Automotive HMI'] },
+    ],
   },
   {
     name: 'Lukas Brandt',
     title: 'Senior Product Designer',
     location: 'Munich',
-    skills: ['Component libraries', 'Design systems', 'Figma', 'Prototyping'],
+    skills: ['Component libraries', 'Design systems', 'Figma', 'Prototyping', 'User research'],
     languages: ['German', 'English'],
     freeFrom: new Date(2027, 0, 11),
     capacity: 80,
     updatedDaysAgo: 15,
-    growthGoals: ['Automotive HMI', 'Navigation'],
+    growthGoals: ['Automotive HMI', 'Navigation', 'Service design'],
+    years: 6,
+    bio: 'Product designer from banking, keen to move towards service design.',
+    level: { 'Design systems': 3, 'Component libraries': 3, Prototyping: 2, 'User research': 1 },
+    interest: { 'User research': 3, 'Design systems': 1 },
+    goals: [
+      { text: 'Move towards service design within a year', about: ['Service design', 'Service Designer'] },
+      { text: 'Run user interviews on my own', about: ['User research'] },
+      { text: 'Work in a new industry, not only finance', about: ['Automotive', 'Energy', 'Mobility', 'Industrial'] },
+      { text: 'Design for screens beyond phones', about: ['Automotive HMI', 'Instrument cluster', 'Embedded UI'] },
+      { text: 'Facilitate a client workshop', about: ['Workshops'] },
+      { text: 'Mentor a junior designer', about: ['Mentoring'] },
+    ],
+    projects: [
+      { name: 'Banking app redesign', domain: 'Finance', year: 2025, role: 'Lead designer', skills: ['Design systems', 'Component libraries'] },
+      { name: 'Field-service journey mapping', domain: 'Energy', year: 2024, role: 'Supporting designer', skills: ['Service design', 'User research'] },
+    ],
   },
   {
     name: 'Aylin Demir',
@@ -57,29 +116,68 @@ export const PEOPLE: Person[] = [
     capacity: 100,
     updatedDaysAgo: 75,
     growthGoals: ['Automotive HMI'],
+    years: 7,
+    bio: 'Dashboards and data-heavy UI, lately with a lot of AI features.',
+    level: { 'Design systems': 3, 'Dashboard design': 3, 'AI/conversational UI': 2 },
+    interest: { 'Instrument cluster': 3 },
+    goals: [
+      { text: 'Design a car cluster, not just web dashboards', about: ['Instrument cluster', 'Automotive HMI', 'Automotive'] },
+      { text: 'Lead a small design team', about: ['Lead'] },
+      { text: 'Speak at a design conference', about: ['Speaking'] },
+    ],
+    projects: [
+      { name: 'Energy trading dashboard', domain: 'Energy', year: 2025, role: 'Senior designer', skills: ['Dashboard design', 'Design systems'] },
+      { name: 'Insurance chatbot', domain: 'Insurance', year: 2024, role: 'UX designer', skills: ['AI/conversational UI'] },
+    ],
   },
   {
     name: 'Jonas Lehtinen',
     title: 'Lead Service Designer',
     location: 'Helsinki',
-    skills: ['User research', 'Mobility apps', 'Maps & location'],
+    skills: ['User research', 'Mobility apps', 'Maps & location', 'Service design', 'Workshops'],
     languages: ['English', 'Finnish', 'German'],
     freeFrom: new Date(2027, 0, 18),
     capacity: 80,
     updatedDaysAgo: 420,
     growthGoals: ['AI/conversational UI'],
     alsoProposedFor: 'Energy portal',
+    years: 14,
+    bio: 'Service designer who has run research in depots, wards and call centres.',
+    level: { 'Service design': 3, 'User research': 3, Workshops: 3, 'Mobility apps': 2 },
+    interest: {},
+    goals: [
+      { text: 'Coach designers who are new to service design', about: ['Service design', 'Mentoring'] },
+      { text: 'Design an AI assistant for frontline staff', about: ['AI/conversational UI', 'LLMs & agents'] },
+      { text: 'Lead a sales pitch', about: ['Sales'] },
+      { text: 'Work with a Nordic client again', about: ['Nordics'] },
+    ],
+    projects: [
+      { name: 'Hospital discharge journey', domain: 'Health', year: 2024, role: 'Lead service designer', skills: ['Service design', 'User research'] },
+      { name: 'Commuter app research', domain: 'Mobility', year: 2023, role: 'Service designer', skills: ['User research', 'Mobility apps'] },
+    ],
   },
   {
     name: 'Sara Lind',
     title: 'Design Lead',
     location: 'Stockholm',
-    skills: ['User research', 'AI/conversational UI', 'Chatbots', 'Design systems'],
+    skills: ['User research', 'AI/conversational UI', 'Chatbots', 'Design systems', 'Workshops'],
     languages: ['English', 'Swedish'],
     freeFrom: new Date(2027, 2, 1),
     capacity: 50,
     updatedDaysAgo: 95,
     growthGoals: [],
+    years: 12,
+    bio: 'Leads design teams; part-time on another client until March.',
+    level: { 'AI/conversational UI': 3, Chatbots: 3, 'User research': 2, 'Design systems': 2, Workshops: 3 },
+    interest: { 'Service design': 3 },
+    goals: [
+      { text: 'Bring service design into AI projects', about: ['Service design', 'AI/conversational UI'] },
+      { text: 'Coach a new design lead', about: ['Mentoring', 'Lead'] },
+    ],
+    projects: [
+      { name: 'Telco support assistant', domain: 'Telecom', year: 2025, role: 'Design lead', skills: ['AI/conversational UI', 'Chatbots'] },
+      { name: 'Retail design system', domain: 'Retail', year: 2023, role: 'Design lead', skills: ['Design systems'] },
+    ],
   },
   {
     name: 'Tomás Ribeiro',
@@ -90,7 +188,20 @@ export const PEOPLE: Person[] = [
     freeFrom: new Date(2026, 11, 15),
     capacity: 60,
     updatedDaysAgo: 200,
-    growthGoals: ['Navigation'],
+    growthGoals: ['Navigation', 'Service design'],
+    years: 3,
+    bio: 'Early-career UX designer, strongest in research.',
+    level: { 'User research': 2, 'Mobility apps': 2, Figma: 2 },
+    interest: { 'User research': 3 },
+    goals: [
+      { text: 'Get better at research synthesis', about: ['User research'] },
+      { text: 'Map a full service journey', about: ['Service design'] },
+      { text: 'Ship a mobile app to the stores', about: ['Mobility apps'] },
+      { text: 'Work in German', about: ['German'] },
+    ],
+    projects: [
+      { name: 'Parking app usability study', domain: 'Mobility', year: 2025, role: 'UX designer', skills: ['User research', 'Mobility apps'] },
+    ],
   },
   {
     name: 'Daniel Okafor',
@@ -102,6 +213,19 @@ export const PEOPLE: Person[] = [
     capacity: 100,
     updatedDaysAgo: 20,
     growthGoals: ['Data readiness'],
+    years: 5,
+    bio: 'Builds LLM tools that non-developers can keep running.',
+    level: { 'LLMs & agents': 3, Prototyping: 3, Python: 3, Automation: 2 },
+    interest: {},
+    goals: [
+      { text: 'Teach a hands-on AI bootcamp', about: ['Workshops', 'LLMs & agents'] },
+      { text: 'Work with manufacturing data', about: ['Data readiness', 'Industrial'] },
+      { text: 'Get deeper into evals for agents', about: ['LLMs & agents'] },
+    ],
+    projects: [
+      { name: 'Support ticket triage agent', domain: 'Telecom', year: 2025, role: 'AI engineer', skills: ['LLMs & agents', 'Automation'] },
+      { name: 'Contract search prototype', domain: 'Legal', year: 2024, role: 'Developer', skills: ['Prototyping', 'Python'] },
+    ],
   },
   {
     name: 'Elif Arslan',
@@ -113,6 +237,17 @@ export const PEOPLE: Person[] = [
     capacity: 80,
     updatedDaysAgo: 120,
     growthGoals: ['LLMs & agents'],
+    years: 10,
+    bio: 'Full-stack engineer who likes small, maintainable tools.',
+    level: { TypeScript: 3, 'Cloud infrastructure': 3, Prototyping: 2, 'Low-code tools': 2 },
+    interest: {},
+    goals: [
+      { text: 'Build a first production LLM feature', about: ['LLMs & agents'] },
+      { text: 'Become a tech lead', about: ['Lead'] },
+    ],
+    projects: [
+      { name: 'Internal approvals tool', domain: 'Industrial', year: 2025, role: 'Tech lead', skills: ['TypeScript', 'Low-code tools'] },
+    ],
   },
   {
     name: 'Pekka Saari',
@@ -125,5 +260,16 @@ export const PEOPLE: Person[] = [
     updatedDaysAgo: 250,
     growthGoals: ['LLMs & agents'],
     alsoProposedFor: 'Retail analytics',
+    years: 7,
+    bio: 'Data engineer; profile is out of date.',
+    level: { 'Data pipelines': 3, 'Data readiness': 3, Python: 3, Automation: 2 },
+    interest: {},
+    goals: [
+      { text: 'Move into ML and LLM work', about: ['LLMs & agents'] },
+      { text: 'Work on site with a manufacturing client', about: ['Industrial', 'Data readiness'] },
+    ],
+    projects: [
+      { name: 'Factory sensor data platform', domain: 'Industrial', year: 2024, role: 'Data engineer', skills: ['Data pipelines', 'Data readiness'] },
+    ],
   },
 ];
