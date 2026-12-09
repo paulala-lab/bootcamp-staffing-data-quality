@@ -8,13 +8,54 @@ export const TRANSFERS: Record<string, string[]> = {
   'Automotive HMI': ['Mobility apps', 'Embedded UI'],
   'Design systems': ['Component libraries'],
   'AI/conversational UI': ['Chatbots'],
+  'LLMs & agents': ['AI/conversational UI', 'Chatbots'],
 };
+
+export type RoleFamily = 'design' | 'engineering' | 'data';
+
+/** Order matters: "Data Engineer" is data, "AI Engineer" is engineering. */
+const FAMILIES: [RegExp, RoleFamily][] = [
+  [/\bdata\b|analyst|scientist/i, 'data'],
+  [/engineer|developer|architect|\bdev\b/i, 'engineering'],
+  [/design|\bux\b|\bui\b|research/i, 'design'],
+];
+
+/** Families close enough that someone can step in, with a lower score. */
+const ADJACENT: [RoleFamily, RoleFamily][] = [['data', 'engineering']];
+
+/** What kind of work a role title or job title is, or null if it can't tell. */
+export function roleFamily(title: string): RoleFamily | null {
+  return FAMILIES.find(([re]) => re.test(title))?.[1] ?? null;
+}
+
+const adjacent = (a: RoleFamily, b: RoleFamily) =>
+  ADJACENT.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+
+/** Highest score for someone who does a different kind of work than the role asks for. */
+const OFF_ROLE_CAP = 30;
 
 /** How well a person fits one open role of a ticket, with reasons and availability. */
 export function score(person: Person, ticket: RoleNeed): MatchResult {
   let points = 0;
   let max = 0;
   const reasons: Reason[] = [];
+
+  // Role type: a designer is not a match for an engineering role, however many skills overlap.
+  let offRole = false;
+  const wanted = roleFamily(ticket.role);
+  const has = roleFamily(person.title);
+  if (wanted) {
+    max += 2;
+    if (has === wanted) {
+      points += 2;
+    } else if (has && adjacent(has, wanted)) {
+      points += 1;
+      reasons.push({ kind: 'tr', text: `${person.title} can step into ${ticket.role}` });
+    } else {
+      offRole = true;
+      reasons.push({ kind: 'no', text: `Different role: ${person.title}` });
+    }
+  }
 
   for (const skill of ticket.must) {
     max += 3;
@@ -73,7 +114,8 @@ export function score(person: Person, ticket: RoleNeed): MatchResult {
     reasons.push({ kind: 'no', text: 'No German' });
   }
 
-  const pct = max ? Math.max(0, Math.min(98, Math.round((points / max) * 100))) : 0;
+  const raw = max ? Math.round((points / max) * 100) : 0;
+  const pct = Math.max(0, Math.min(offRole ? OFF_ROLE_CAP : 98, raw));
   return { pct, reasons, availability };
 }
 

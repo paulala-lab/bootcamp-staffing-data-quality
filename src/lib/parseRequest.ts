@@ -14,6 +14,10 @@ const SKILL_KEYWORDS: [RegExp, string][] = [
   [/figma/, 'Figma'],
   [/prototyp/, 'Prototyping'],
   [/\bhmi\b|in-car|infotainment/, 'Automotive HMI'],
+  [/\bllms?\b|\bagents?\b|gen ?ai/, 'LLMs & agents'],
+  [/python/, 'Python'],
+  [/automation/, 'Automation'],
+  [/data readiness|data quality/, 'Data readiness'],
 ];
 
 const CITIES = /munich|berlin|helsinki|tampere|stockholm|london/;

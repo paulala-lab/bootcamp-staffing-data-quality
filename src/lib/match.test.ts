@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { freshness, rank, score } from './match';
+import { freshness, rank, roleFamily, score } from './match';
 import { parseRequest } from './parseRequest';
 import { PEOPLE } from '../data/people';
 import { SAMPLE_REQUEST } from '../data/sample';
@@ -62,6 +62,47 @@ describe('score', () => {
       expect(pct).toBeGreaterThanOrEqual(0);
       expect(pct).toBeLessThanOrEqual(98);
     }
+  });
+});
+
+describe('role type', () => {
+  it('reads the kind of work from a title', () => {
+    expect(roleFamily('Senior UX Designer')).toBe('design');
+    expect(roleFamily('Bootcamp Design Lead')).toBe('design');
+    expect(roleFamily('AI Engineer')).toBe('engineering');
+    expect(roleFamily('Data Engineer')).toBe('data');
+    expect(roleFamily('Project manager')).toBeNull();
+  });
+
+  const aiEngineer = (): RoleNeed => ({
+    ...sampleTicket(),
+    role: 'AI Engineer',
+    sen: 'Mid',
+    must: ['Prototyping', 'LLMs & agents'],
+    nice: [],
+  });
+
+  it('puts engineers first for an engineering role', () => {
+    const order = rank(PEOPLE, aiEngineer()).map((r) => r.person.name);
+    expect(order[0]).toBe('Daniel Okafor');
+  });
+
+  it('caps designers for an engineering role and says why', () => {
+    const lukas = score(person('Lukas Brandt'), aiEngineer());
+    expect(lukas.pct).toBeLessThanOrEqual(30);
+    expect(lukas.reasons).toContainEqual({ kind: 'no', text: 'Different role: Senior Product Designer' });
+  });
+
+  it('lets a data engineer step into an engineering role', () => {
+    // Not capped like an off-role match: with the right skills a data engineer still scores high.
+    const pekka = score(person('Pekka Saari'), { ...aiEngineer(), must: ['Python', 'Automation'] });
+    expect(pekka.reasons).toContainEqual({ kind: 'tr', text: 'Data Engineer can step into AI Engineer' });
+    expect(pekka.pct).toBeGreaterThan(50);
+  });
+
+  it('keeps engineers off the shortlist for a design role', () => {
+    const top3 = rank(PEOPLE, sampleTicket()).slice(0, 3).map((r) => r.person.title);
+    expect(top3.every((t) => roleFamily(t) === 'design')).toBe(true);
   });
 });
 
