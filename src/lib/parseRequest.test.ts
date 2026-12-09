@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest';
+import { parseRequest } from './parseRequest';
+import { SAMPLE_REQUEST } from '../data/sample';
+
+describe('parseRequest', () => {
+  it('turns the sample request into the expected ticket and 4 questions', () => {
+    const { ticket, questions } = parseRequest(SAMPLE_REQUEST);
+
+    expect(ticket.must).toEqual(['Navigation', 'Instrument cluster', 'Design systems']);
+    expect(ticket.nice).toEqual(['German']);
+    expect(ticket.sen).toBe('Senior');
+    expect(ticket.role).toBe('UX Designer');
+    expect(ticket.client).toBe('Automotive OEM (confidential)');
+    expect(ticket.domain).toBe('Automotive');
+    expect(ticket.loc).toBe('Munich, hybrid');
+    expect(ticket.lang).toBe('English; German nice-to-have');
+
+    expect(questions.map((q) => q.field)).toEqual(['start', 'alloc', 'dur', 'loc']);
+    // Ambiguous values are left empty until the question is answered.
+    expect(ticket.start).toBe('');
+    expect(ticket.alloc).toBe('');
+    expect(ticket.dur).toBe('');
+  });
+
+  it('reads clear values directly without asking', () => {
+    const { ticket, questions } = parseRequest(
+      'Lead engineer in Berlin, start ASAP, 80%, 6 months. Figma is a plus.',
+    );
+    expect(ticket.role).toBe('Software Engineer');
+    expect(ticket.sen).toBe('Lead');
+    expect(ticket.start).toBe('21 Dec 2026');
+    expect(ticket.alloc).toBe('80%');
+    expect(ticket.dur).toBe('6 months');
+    expect(ticket.loc).toBe('Berlin');
+    expect(ticket.nice).toEqual(['Figma']);
+    expect(questions).toEqual([]);
+  });
+
+  it('asks for the role when it cannot tell', () => {
+    const { questions } = parseRequest('Someone for 3 months in Helsinki.');
+    expect(questions.map((q) => q.id)).toContain('role');
+  });
+
+  it('treats German as a requirement when it is not called nice', () => {
+    const { ticket } = parseRequest('Senior UX designer, German required, Munich.');
+    expect(ticket.lang).toBe('English and German');
+    expect(ticket.nice).not.toContain('German');
+  });
+});

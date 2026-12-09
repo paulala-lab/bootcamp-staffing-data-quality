@@ -41,6 +41,19 @@ Vite + React + TypeScript, Python with FastAPI, Postgres, deployed on Vercel. Th
 3. Clone the repo: `git clone https://github.com/paulala-lab/bootcamp-staffing-data-quality.git`
 4. Open the folder in Claude Code (desktop app or `claude` in a terminal).
 
+## Run the app
+
+The Staffing Ticket Assistant is a Vite + React + TypeScript app. What it does and why is in [BRIEF.md](BRIEF.md); the clickable reference is [docs/reference-prototype.html](docs/reference-prototype.html).
+
+```
+npm install      # once
+npm run dev      # local app at http://localhost:5173
+npm test         # parser and matching tests (Vitest)
+npm run build    # type-check and production build into dist/
+```
+
+The request parser (`src/lib/parseRequest.ts`) and the matching (`src/lib/match.ts`) are pure functions with their own tests, so the parser can be swapped for a Claude call later. All people and requests in `src/data/` are fictional.
+
 ## How we work
 
 `main` is what is live. Nobody pushes to it directly.

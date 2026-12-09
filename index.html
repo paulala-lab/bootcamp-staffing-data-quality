@@ -1,112 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Staffing tool · Data Quality</title>
-  <style>
-    :root {
-      --ink: #121a33;
-      --muted: #5d6585;
-      --paper: #f4f5fa;
-      --line: #d9dcea;
-      --accent: #3d5afe;
-      --accent-soft: #e3e8ff;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--paper);
-      color: var(--ink);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-      line-height: 1.5;
-    }
-    main {
-      max-width: 880px;
-      margin: 0 auto;
-      padding: 72px 24px 96px;
-    }
-    .eyebrow {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.8rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin: 0 0 20px;
-    }
-    h1 {
-      margin: 0;
-      font-size: clamp(3rem, 11vw, 6.5rem);
-      line-height: 0.95;
-      letter-spacing: -0.035em;
-      font-weight: 800;
-    }
-    h1 .accent { color: var(--accent); display: block; }
-    .lede {
-      max-width: 34em;
-      margin: 28px 0 0;
-      font-size: 1.25rem;
-      color: var(--muted);
-    }
-    .status {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      margin-top: 40px;
-      padding: 10px 16px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.9rem;
-      font-weight: 600;
-    }
-    .status::before {
-      content: "";
-      width: 9px; height: 9px;
-      border-radius: 50%;
-      background: var(--accent);
-    }
-    h2 {
-      margin: 72px 0 8px;
-      font-size: 1.6rem;
-      letter-spacing: -0.015em;
-    }
-    .hint { margin: 0 0 20px; color: var(--muted); }
-    ul.team {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      border-top: 1px solid var(--line);
-    }
-    ul.team li {
-      padding: 14px 0;
-      border-bottom: 1px solid var(--line);
-      font-size: 1.1rem;
-    }
-    ul.team li span {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.75rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-left: 12px;
-    }
-  </style>
-</head>
-<body>
-  <main>
-    <p class="eyebrow">AI Bootcamp</p>
-    <h1>Staffing tool <span class="accent">Data Quality</span></h1>
-    <p class="lede">Placeholder page. Our first iteration starts here, once we have agreed the problem and the target users.</p>
-    <div class="status">Setup works</div>
-
-    <h2>Team</h2>
-    <p class="hint">Your first change: add your name below, commit it and open a pull request.</p>
-    <ul class="team">
-      <li>Paula <span>Repo owner</span></li>
-      <!-- Add your name as a new <li> line here -->
-    </ul>
-  </main>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Staffing Ticket Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>

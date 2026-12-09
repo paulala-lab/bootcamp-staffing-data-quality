@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staffing Ticket Assistant</title>
+<meta name="claude:search" content="A clickable prototype of a staffing tool for a consultancy. An account manager pastes a rough staffing request, an AI assistant turns it into a structured ticket, asks follow-up questions for missing details, and shows matching talent with reasons, availability and data freshness. Clean white interface with a violet accent, like an internal SaaS tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool, calm and precise, like a shipped internal product
+   IDEA a ticket being filled in: the messy request becomes a clean, complete form
+   PICTURE the live ticket with its completeness meter, beside a live talent shortlist
+   COLOUR white ground, near-black ink, one violet accent, amber for missing, green for confirmed
+   TYPE Inter Tight headings + Inter text
+   LAYOUT app bar with steps; work column left, sticky talent column right; stacks on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f13);--ink:light-dark(#121216,#ececf1);--mute:light-dark(#5d5d6b,#a3a3b2);--line:light-dark(#e5e5ec,#2a2a33);--panel:light-dark(#f7f7fa,#17171d);--acc:light-dark(#4b35e8,#9d8cff);--accs:light-dark(#efecff,#221d42);--warn:light-dark(#a25200,#f0a550);--warns:light-dark(#fff3e3,#2e2212);--ok:light-dark(#0b7a4e,#4fd39b);--oks:light-dark(#e6f6ee,#12271e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px max(4vw,16px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600}
+.mark{width:28px;height:28px;border-radius:8px;background:var(--acc);display:grid;place-items:center;color:var(--bg);font-weight:700;font-size:14px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;list-style:none;margin:0;padding:0}
+.steps li{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;font-size:14px;color:var(--mute)}
+.steps li b{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);font-size:12px}
+.steps li.on{background:var(--accs);color:var(--acc);font-weight:600}
+.steps li.on b{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.steps li.done b{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+</style>
+<header class="bar">
+  <div class="brand"><span class="mark">S</span>Staffing desk</div>
+  <ol class="steps" id="steps"><li data-s="1"><b>1</b>Request</li><li data-s="2"><b>2</b>Ticket</li><li data-s="3"><b>3</b>Published</li></ol>
+</header>
+
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;padding:28px max(4vw,16px) 48px;max-width:1320px;margin:0 auto}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.lead{margin:0 0 22px}
+.lead h1{font-size:clamp(28px,3.4vw,40px)}
+.lead p{margin:8px 0 0;color:var(--mute);max-width:60ch}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:20px}
+.note{font-size:13px;color:var(--mute)}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:600}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+textarea{width:100%;min-height:220px;border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--panel);resize:vertical;font-size:16px;line-height:1.6}
+.hint{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 18px}
+.hint span{font-size:13px;padding:4px 10px;border-radius:99px;background:var(--panel);color:var(--mute)}
+</style>
+<main class="wrap">
+  <section id="work"></section>
+  <aside id="side"></aside>
+</main>
+
+<style>
+.ai{border:1px solid var(--acc);background:var(--accs);border-radius:14px;padding:18px 20px;margin-bottom:18px}
+.ai h3{font-size:17px;display:flex;align-items:center;gap:8px}
+.ai .dot{width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.q{margin-top:14px}
+.q p{margin:0 0 8px;font-weight:500}
+.opt{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--acc);background:var(--bg);color:var(--acc);font-weight:600;font-size:14px}
+.meter{display:flex;align-items:center;gap:12px;margin:0 0 16px}
+.meter .track{flex:1;height:8px;border-radius:99px;background:var(--panel);overflow:hidden;border:1px solid var(--line)}
+.meter .fill{height:100%;background:var(--acc);transition:width .4s}
+.meter.full .fill{background:var(--ok)}
+.meter b{font-size:14px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:520px){.grid{grid-template-columns:minmax(0,1fr)}}
+.f label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:4px}
+.f input,.f select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px}
+.f.miss input,.f.miss select{border-color:var(--warn);background:var(--warns)}
+.f.full{grid-column:1/-1}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;margin-left:6px}
+.tag.aib{background:var(--accs);color:var(--acc)}
+.tag.w{background:var(--warns);color:var(--warn)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:8px;border:1px solid var(--line);border-radius:10px;min-height:44px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 12px;border-radius:99px;background:var(--panel);border:1px solid var(--line);font-size:14px}
+.chip.m{background:var(--accs);border-color:transparent;color:var(--acc);font-weight:600}
+.chip button{border:0;background:none;width:26px;height:26px;border-radius:50%;color:inherit;font-size:16px;line-height:1}
+.chips input{border:0;min-height:32px;flex:1;min-width:120px;background:none;padding:0 6px}
+.src{margin-top:16px;font-size:14px}
+.src summary{cursor:pointer;color:var(--mute)}
+.src p{background:var(--panel);border-radius:10px;padding:12px;margin:8px 0 0;white-space:pre-wrap}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-top:18px}
+</style>
+
+<style>
+.side{position:sticky;top:16px}
+.side h2{font-size:22px}
+.side .sub{color:var(--mute);font-size:14px;margin:4px 0 14px}
+.person{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;background:var(--bg)}
+.ph{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.ph h3{font-size:16px}
+.ph .t{font-size:13px;color:var(--mute)}
+.pct{font-family:"Inter Tight",sans-serif;font-weight:700;font-size:22px;color:var(--acc);white-space:nowrap}
+.mbar{height:5px;border-radius:99px;background:var(--panel);margin:8px 0 10px;overflow:hidden}
+.mbar i{display:block;height:100%;background:var(--acc)}
+.why{list-style:none;margin:0;padding:0;font-size:14px;display:grid;gap:3px}
+.why li::before{display:inline-block;width:20px;font-weight:700}
+.why .ok::before{content:"✓";color:var(--ok)}
+.why .tr::before{content:"↔";color:var(--acc)}
+.why .gr::before{content:"↑";color:var(--acc)}
+.why .no::before{content:"✕";color:var(--warn)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pill{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--panel);color:var(--mute);white-space:nowrap}
+.pill.fresh{background:var(--oks);color:var(--ok)}
+.pill.stale{background:var(--warns);color:var(--warn)}
+.pill.busy{background:var(--warns);color:var(--warn)}
+.nudge{font-size:12px;font-weight:600;border:1px solid var(--warn);color:var(--warn);background:none;border-radius:99px;padding:2px 10px;min-height:26px}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:28px 20px;color:var(--mute);text-align:center}
+.done{border:1px solid var(--ok);background:var(--oks);border-radius:14px;padding:18px 20px;margin-bottom:18px}
+.done h2{font-size:22px;color:var(--ok)}
+pre{background:var(--panel);border-radius:10px;padding:14px;white-space:pre-wrap;font:14px/1.5 ui-monospace,Menlo,monospace;margin:10px 0}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;margin:0;font-size:15px}
+dt{color:var(--mute)}dd{margin:0}
+</style>
+
+<script>
+{
+const TODAY=new Date(2026,11,9);
+const SAMPLE=`Hi team! New one from the automotive client (confidential OEM). They need a senior UX person for navigation and instrument cluster topics, start ASAP, or mid Jan at the latest. Roughly 3-4 days/week, Munich office, some remote fine I guess. Design system experience is a must. German would be nice. Length TBD, probably longer.`;
+const SKILLS=[[/navigation|turn-by-turn/,'Navigation'],[/cluster/,'Instrument cluster'],[/design system|component/,'Design systems'],[/research/,'User research'],[/\bai\b|chatbot|conversational/,'AI/conversational UI'],[/figma/,'Figma'],[/prototyp/,'Prototyping'],[/\bhmi\b|in-car|infotainment/,'Automotive HMI'],[/german/,'German']];
+const TR={'Navigation':['Maps & location','Automotive HMI'],'Instrument cluster':['Automotive HMI','Dashboard design'],'Automotive HMI':['Mobility apps','Embedded UI'],'Design systems':['Component libraries'],'AI/conversational UI':['Chatbots']};
+const D=n=>new Date(TODAY.getTime()-n*864e5);
+const PEOPLE=[
+ {n:'Mira Kowalski',t:'Senior UX Designer',loc:'Munich',sk:['Automotive HMI','Instrument cluster','Design systems','Figma'],lg:['English','German'],free:new Date(2027,0,4),cap:100,upd:40,goals:['Navigation']},
+ {n:'Felix Huber',t:'Senior UX Designer',loc:'Munich',sk:['Maps & location','Navigation','Mobility apps','Figma'],lg:['German','English'],free:new Date(2027,0,25),cap:100,upd:390,goals:[]},
+ {n:'Hanna Virtanen',t:'Senior Interaction Designer',loc:'Tampere',sk:['Automotive HMI','Navigation','Embedded UI','Prototyping'],lg:['English','Finnish'],free:new Date(2027,1,15),cap:100,upd:30,goals:[],prop:'Truck OEM pitch'},
+ {n:'Lukas Brandt',t:'Senior Product Designer',loc:'Munich',sk:['Component libraries','Design systems','Figma','Prototyping'],lg:['German','English'],free:new Date(2027,0,11),cap:80,upd:15,goals:['Automotive HMI','Navigation']},
+ {n:'Aylin Demir',t:'Senior UX/UI Designer',loc:'Berlin',sk:['Design systems','Figma','Dashboard design','AI/conversational UI'],lg:['English','German','Turkish'],free:new Date(2026,11,21),cap:100,upd:75,goals:['Automotive HMI']},
+ {n:'Jonas Lehtinen',t:'Lead Service Designer',loc:'Helsinki',sk:['User research','Mobility apps','Maps & location'],lg:['English','Finnish','German'],free:new Date(2027,0,18),cap:80,upd:420,goals:['AI/conversational UI'],prop:'Energy portal'},
+ {n:'Sara Lind',t:'Design Lead',loc:'Stockholm',sk:['User research','AI/conversational UI','Chatbots','Design systems'],lg:['English','Swedish'],free:new Date(2027,2,1),cap:50,upd:95,goals:[]},
+ {n:'Tomás Ribeiro',t:'UX Designer',loc:'Munich',sk:['Mobility apps','Figma','User research'],lg:['English','Portuguese'],free:new Date(2026,11,15),cap:60,upd:200,goals:['Navigation']}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmt=d=>`${d.getDate()} ${M[d.getMonth()]} ${d.getFullYear()}`;
+let S={step:1,raw:SAMPLE,f:null,q:[],nudged:{}};
+
+function parse(t){
+  const s=t.toLowerCase(),sent=s.split(/[.\n;!?]/),f={must:[],nice:[]},q=[];
+  f.role=/ux|ui|design/.test(s)?'UX Designer':/develop|engineer/.test(s)?'Software Engineer':'';
+  f.sen=/\blead\b/.test(s)?'Lead':/senior/.test(s)?'Senior':/junior/.test(s)?'Junior':'';
+  f.domain=/automotive|oem|car\b/.test(s)?'Automotive':'';
+  f.client=/confidential|oem/.test(s)?'Automotive OEM (confidential)':'';
+  sent.forEach(x=>SKILLS.forEach(([re,k])=>{if(re.test(x)&&k!=='German'){const nice=/nice|plus|bonus/.test(x);const L=nice?f.nice:f.must;if(!f.must.includes(k)&&!f.nice.includes(k))L.push(k)}}));
+  f.lang=/german/.test(s)?(/german[^.]*nice|nice[^.]*german/.test(s)?'English; German nice-to-have':'English and German'):'English';
+  if(/german[^.]*nice/.test(s))f.nice.push('German');
+  const asap=/asap|immediately/.test(s),jan=/mid[- ]?jan/.test(s);
+  if(asap&&jan){f.start='';q.push({id:'start',k:'start',p:'The request says both "ASAP" and "mid Jan". Which start date should the ticket use?',o:['21 Dec 2026','4 Jan 2027','15 Jan 2027']})}
+  else f.start=asap?'21 Dec 2026':jan?'15 Jan 2027':'';
+  const r=s.match(/(\d)\s*-\s*(\d)\s*days/),p=s.match(/(\d{2,3})\s*%/);
+  if(r){f.alloc='';q.push({id:'alloc',k:'alloc',p:`"${r[1]}-${r[2]} days a week" is a range. What should staffing plan for?`,o:[`${r[1]*20}% (${r[1]} days)`,`${r[2]*20}% (${r[2]} days)`]})}
+  else f.alloc=p?p[1]+'%':/full[- ]time/.test(s)?'100%':'';
+  const du=s.match(/(\d+)\s*months?/);f.dur=du?du[1]+' months':'';
+  if(!f.dur)q.push({id:'dur',k:'dur',p:'The length is "TBD". What is the best current estimate?',o:['3 months','6 months','12 months']});
+  const city=(s.match(/munich|berlin|helsinki|tampere|stockholm|london/)||[''])[0];
+  f.loc=city?city[0].toUpperCase()+city.slice(1)+(/remote/.test(s)?', hybrid':''):(/remote/.test(s)?'Remote':'');
+  if(/remote[^.]*(guess|maybe|fine)/.test(s))q.push({id:'rem',k:'loc',p:'Remote is mentioned loosely. How many days on site does the client expect?',o:[`${f.loc.split(',')[0]}, 1 day on site`,`${f.loc.split(',')[0]}, 2-3 days on site`,'Fully remote']});
+  if(!f.role)q.push({id:'role',k:'role',p:'What role is this for?',o:['UX Designer','Software Engineer','Service Designer']});
+  return {f,q};
+}
+const title=f=>[f.sen,f.role].filter(Boolean).join(' ')+(f.must.length?' · '+f.must.slice(0,2).join(' & '):'')+(f.domain?' · '+f.domain:'');
+const startD=t=>{const m=(t||'').match(/(\d{1,2}) (\w{3}) (\d{4})/);return m?new Date(+m[3],M.indexOf(m[2]),+m[1]):null};
+const NEED=[['role','Role'],['sen','Seniority'],['start','Start date'],['alloc','Allocation'],['dur','Duration'],['loc','Location'],['lang','Languages']];
+function missing(f){const m=NEED.filter(([k])=>!f[k]).map(x=>x[1]);if(!f.must.length)m.push('Must-have skills');return m}
+
+function score(p,f){
+  let s=0,max=0;const why=[];
+  f.must.forEach(k=>{max+=3;if(p.sk.includes(k)){s+=3;why.push(['ok',k])}else{const t=(TR[k]||[]).find(x=>p.sk.includes(x));if(t){s+=1.5;why.push(['tr',`${t} transfers to ${k}`])}}});
+  f.nice.forEach(k=>{max+=1;if(p.sk.includes(k)||p.lg.includes(k)){s+=1;why.push(['ok',k+' (nice-to-have)'])}});
+  const st=startD(f.start);max+=2;let av='';
+  if(st){const d=Math.round((p.free-st)/864e5);if(d<=0){s+=2;av='Available from start'}else{if(d<=21)s+=1;av=`Free from ${p.free.getDate()} ${M[p.free.getMonth()]}, ${d} days late`}}else av=`Free from ${p.free.getDate()} ${M[p.free.getMonth()]}`;
+  const need=parseInt(f.alloc)||0;max+=1;if(p.cap>=need)s+=1;else why.push(['no',`Only ${p.cap}% capacity`]);
+  const g=p.goals.find(x=>f.must.includes(x)||f.nice.includes(x));if(g){s+=1;why.push(['gr',`Wants to grow in ${g}`])}
+  if(/and german/i.test(f.lang)&&!p.lg.includes('German')){s-=2;why.push(['no','No German'])}
+  return {pct:max?Math.max(0,Math.min(98,Math.round(s/max*100))):0,why,av};
+}
+function fresh(p){const mo=Math.max(1,Math.round(p.upd/30));return p.upd<90?['fresh',`Profile updated ${mo} mo ago`]:p.upd<180?['',`Profile ${mo} mo old`]:['stale',`Profile ${mo} mo old`]}
+
+function steps(){document.querySelectorAll('#steps li').forEach(li=>{const n=+li.dataset.s;li.className=n===S.step?'on':n<S.step?'done':''})}
+
+function renderWork(){
+  const w=document.getElementById('work');steps();
+  if(S.step===1){
+    w.innerHTML=`<div class="lead"><h1>New staffing request</h1><p>Paste the request the way you'd write it in Slack or an email. The assistant turns it into a complete ticket and asks about anything that's unclear.</p></div>
+    <div class="card"><label for="raw" class="f"><span style="font-weight:600">Your request</span></label>
+    <textarea id="raw" spellcheck="false"></textarea>
+    <div class="hint"><span>Any language</span><span>Any format</span><span>Rough is fine</span></div>
+    <div class="row"><button class="btn pri" id="go">Create ticket with AI</button><button class="btn" id="reset">Use sample request</button></div>
+    <p class="note" style="margin-top:14px">Sample request and fictional people, for the bootcamp prototype only.</p></div>`;
+    const ta=document.getElementById('raw');ta.value=S.raw;
+    ta.oninput=()=>S.raw=ta.value;
+    document.getElementById('reset').onclick=()=>{S.raw=SAMPLE;ta.value=SAMPLE};
+    document.getElementById('go').onclick=()=>{if(!S.raw.trim())return;const r=parse(S.raw);S.f=r.f;S.q=r.q;S.step=2;render()};
+    return;
+  }
+  if(S.step===2){
+    const f=S.f;
+    const qs=S.q.length?`<div class="ai"><h3><span class="dot"></span>${S.q.length} question${S.q.length>1?'s':''} before this can go out</h3>${S.q.map(q=>`<div class="q"><p>${esc(q.p)}</p><div class="row">${q.o.map((o,i)=>`<button class="opt" data-q="${q.id}" data-i="${i}">${esc(o)}</button>`).join('')}</div></div>`).join('')}</div>`:'';
+    const fld=(k,l,full)=>`<div class="f${f[k]?'':' miss'}${full?' full':''}"><label for="f-${k}">${l}${f[k]?'':'<span class="tag w">Missing</span>'}</label><input id="f-${k}" data-k="${k}" value="${esc(f[k])}" placeholder="Missing"></div>`;
+    const chips=(L,cls,id)=>`<div class="chips" data-list="${id}">${L.map((c,i)=>`<span class="chip ${cls}">${esc(c)}<button aria-label="Remove ${esc(c)}" data-rm="${id}" data-i="${i}">×</button></span>`).join('')}<input aria-label="Add ${id==='must'?'must-have':'nice-to-have'} skill" data-add="${id}" placeholder="Add skill, press Enter"></div>`;
+    w.innerHTML=`<div class="lead"><h1 id="tt"></h1><p>Drafted by the assistant from your request. Check the fields, answer the questions, then publish to the staffing board.</p></div>
+    ${qs}
+    <div class="card">
+      <div class="meter" id="meter"><div class="track"><div class="fill"></div></div><b></b></div>
+      <div class="grid">
+        ${fld('client','Client',true)}
+        ${fld('role','Role')}
+        <div class="f${f.sen?'':' miss'}"><label for="f-sen">Seniority</label><select id="f-sen" data-k="sen">${['','Junior','Mid','Senior','Lead'].map(o=>`<option${o===f.sen?' selected':''}>${o}</option>`).join('')}</select></div>
+        ${fld('start','Start date')}${fld('alloc','Allocation')}
+        ${fld('dur','Duration')}${fld('loc','Location')}
+        ${fld('lang','Languages',true)}
+        <div class="f full"><label>Must-have skills <span class="tag aib">sorted by AI</span></label>${chips(f.must,'m','must')}</div>
+        <div class="f full"><label>Nice-to-have</label>${chips(f.nice,'','nice')}</div>
+      </div>
+      <details class="src"><summary>Original request</summary><p>${esc(S.raw)}</p></details>
+      <div class="foot"><button class="btn" id="back">Edit request</button><button class="btn pri" id="pub"></button></div>
+    </div>`;
+    w.querySelectorAll('[data-k]').forEach(el=>el.addEventListener('input',()=>{S.f[el.dataset.k]=el.value.trim();el.closest('.f').classList.toggle('miss',!el.value.trim());meter();renderSide()}));
+    w.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=S.q.find(x=>x.id===b.dataset.q);S.f[q.k]=q.o[+b.dataset.i];S.q=S.q.filter(x=>x!==q);render()});
+    w.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{S.f[b.dataset.rm].splice(+b.dataset.i,1);render()});
+    w.querySelectorAll('[data-add]').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter'&&i.value.trim()){e.preventDefault();S.f[i.dataset.add].push(i.value.trim());render();document.querySelector(`[data-add="${i.dataset.add}"]`).focus()}});
+    document.getElementById('back').onclick=()=>{S.step=1;render()};
+    document.getElementById('pub').onclick=()=>{S.step=3;render()};
+    meter();return;
+  }
+  const f=S.f,top=ranked().slice(0,3);
+  const slack=`:briefcase: New opportunity: ${title(f)}\nClient: ${f.client}\nStart ${f.start} · ${f.alloc} · ${f.dur} · ${f.loc}\nMust-have: ${f.must.join(', ')}\nNice-to-have: ${f.nice.join(', ')||'none'}\nLanguages: ${f.lang}\nAI shortlist: ${top.map(x=>x.p.n+' ('+x.s.pct+'%)').join(', ')}`;
+  w.innerHTML=`<div class="done"><h2>Ticket published</h2><p style="margin:6px 0 0">It's on the staffing board, and the shortlist went to staffing for a decision. You'll get a message when someone is confirmed.</p></div>
+  <div class="card"><h2 style="font-size:22px;margin-bottom:14px">${esc(title(f))}</h2>
+  <dl><dt>Client</dt><dd>${esc(f.client)}</dd><dt>Start</dt><dd>${esc(f.start)}</dd><dt>Allocation</dt><dd>${esc(f.alloc)}</dd><dt>Duration</dt><dd>${esc(f.dur)}</dd><dt>Location</dt><dd>${esc(f.loc)}</dd><dt>Languages</dt><dd>${esc(f.lang)}</dd><dt>Must-have</dt><dd>${esc(f.must.join(', '))}</dd><dt>Nice-to-have</dt><dd>${esc(f.nice.join(', ')||'None')}</dd><dt>Status</dt><dd><span class="pill fresh">Waiting for staffing decision</span></dd></dl>
+  <h3 style="font-size:16px;margin-top:20px">Slack summary for #staffing</h3><pre id="sl">${esc(slack)}</pre>
+  <div class="row"><button class="btn" id="cp">Copy summary</button><button class="btn pri" id="new">New request</button></div></div>`;
+  document.getElementById('cp').onclick=async e=>{try{await navigator.clipboard.writeText(slack);e.target.textContent='Copied'}catch(_){e.target.textContent='Select the text to copy'}};
+  document.getElementById('new').onclick=()=>{S={step:1,raw:SAMPLE,f:null,q:[],nudged:{}};render()};
+}
+function meter(){
+  const m=missing(S.f),tot=NEED.length+1,pct=Math.round((tot-m.length)/tot*100),el=document.getElementById('meter');if(!el)return;
+  el.querySelector('.fill').style.width=pct+'%';el.classList.toggle('full',!m.length&&!S.q.length);
+  el.querySelector('b').textContent=m.length?`${pct}% complete · missing ${m.join(', ').toLowerCase()}`:S.q.length?'Fields complete · answer the questions':'Ready to publish';
+  document.getElementById('tt').textContent=title(S.f)||'New ticket';
+  const b=document.getElementById('pub'),left=m.length+S.q.length;b.disabled=left>0;b.textContent=left?`${left} item${left>1?'s':''} left to publish`:'Publish to staffing board';
+}
+const ranked=()=>PEOPLE.map(p=>({p,s:score(p,S.f)})).sort((a,b)=>b.s.pct-a.s.pct);
+
+function renderSide(){
+  const el=document.getElementById('side');
+  if(S.step===1){el.innerHTML=`<div class="side"><h2>Matching talent</h2><p class="sub">Appears as soon as the ticket has must-have skills.</p><div class="empty">Create the ticket to see who could fit, why, and how up to date their data is.</div></div>`;return}
+  const list=ranked().filter(x=>x.s.pct>0).slice(0,5);
+  el.innerHTML=`<div class="side"><h2>${S.step===3?'Shortlist sent to staffing':'Matching talent'}</h2><p class="sub">${S.step===3?'Staffing makes the final call.':'Updates live as you edit the ticket. Staffing makes the final call.'} Fictional people.</p>
+  ${list.length?list.map(({p,s},i)=>{const [fc,ft]=fresh(p);return `<article class="person"><div class="ph"><div><h3>${esc(p.n)}</h3><div class="t">${esc(p.t)} · ${esc(p.loc)}</div></div><div class="pct">${s.pct}%</div></div>
+  <div class="mbar"><i style="width:${s.pct}%"></i></div>
+  <ul class="why">${s.why.slice(0,4).map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join('')}</ul>
+  <div class="meta"><span class="pill">${esc(s.av)}</span><span class="pill ${fc}">${ft}</span>${fc==='stale'?`<button class="nudge" data-n="${i}" data-name="${esc(p.n)}">${S.nudged[p.n]?'Update requested':'Ask to update'}</button>`:''}${p.prop?`<span class="pill busy">Also proposed for ${esc(p.prop)}</span>`:''}</div></article>`}).join(''):'<div class="empty">No matches yet. Add a must-have skill.</div>'}</div>`;
+  el.querySelectorAll('.nudge').forEach(b=>b.onclick=()=>{S.nudged[b.dataset.name]=true;renderSide()});
+}
+function render(){renderWork();renderSide();window.scrollTo({top:0})}
+render();
+}
+</script>
+</body>
+</html>
