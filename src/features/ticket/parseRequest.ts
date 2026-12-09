@@ -90,10 +90,10 @@ export function parseRequest(text: string): ParseResult {
       id: 'start',
       field: 'start',
       prompt: 'The request says both "ASAP" and "mid Jan". Which start date should the ticket use?',
-      options: ['21 Dec 2026', '4 Jan 2027', '15 Jan 2027'],
+      options: ['21.12.2026', '04.01.2027', '15.01.2027'],
     });
   } else {
-    ticket.start = asap ? '21 Dec 2026' : midJan ? '15 Jan 2027' : '';
+    ticket.start = asap ? '21.12.2026' : midJan ? '15.01.2027' : '';
   }
 
   // Allocation
@@ -105,7 +105,7 @@ export function parseRequest(text: string): ParseResult {
       id: 'alloc',
       field: 'alloc',
       prompt: `"${lo}-${hi} days a week" is a range. What should staffing plan for?`,
-      options: [`${lo * 20}% (${lo} days)`, `${hi * 20}% (${hi} days)`],
+      options: [`${lo * 20}%`, `${hi * 20}%`],
     });
   } else {
     ticket.alloc = percent ? `${percent[1]}%` : /full[- ]time/.test(s) ? '100%' : '';

@@ -2,10 +2,20 @@
 .ai { border: 1px solid var(--line); background: var(--side); border-radius: 6px; padding: 18px 20px; margin-bottom: 18px; }
 .ai h3 { font-size: 17px; display: flex; align-items: center; gap: 8px; }
 .ai .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--fgreen); }
-.q { margin-top: 14px; }
-.q p { margin: 0 0 8px; font-weight: 700; }
+.q { margin-top: 26px; }
+.q p { margin: 0 0 10px; }
+.q .row { gap: 8px; }
 .opt { min-height: 38px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--dbark-edge); background: var(--bg); color: var(--ink); font-size: 14px; }
 .opt:hover { border-color: var(--spruce-edge); box-shadow: inset 0 0 0 1px var(--spruce-edge); }
+/* "+ Add" an own answer: same pill, darker brown so it reads apart from the suggestions */
+.opt.add { background: var(--dbark); border-color: var(--dbark); color: var(--pitch); font-weight: 700; }
+.own { display: inline-flex; align-items: center; gap: 6px; }
+.own input { width: 120px; min-height: 38px; padding: 0 14px; border: 1px solid var(--edge); border-radius: 99px; background: var(--bg); font-size: 14px; }
+.opt.use { background: var(--fgreen); border-color: var(--fgreen); color: var(--snow); font-weight: 700; }
+.opt.use:hover { background: var(--spruce); border-color: var(--spruce); box-shadow: none; }
+.opt.x { width: 38px; padding: 0; font-size: 20px; line-height: 1; }
+.q .own-err { margin: 6px 0 0; font-size: 14px; }
+.q .own-err::before { content: '! '; color: var(--warn); font-weight: 700; }
 .meter { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; }
 .meter .track { flex: 1; height: 8px; border-radius: 99px; background: var(--panel); overflow: hidden; border: 1px solid var(--line); }
 .meter .fill { height: 100%; background: var(--juniper); transition: width 0.4s; }
@@ -32,3 +42,13 @@
 .src summary { cursor: pointer; color: var(--mute); }
 .src p { background: var(--panel); border-radius: 4px; padding: 12px; margin: 8px 0 0; white-space: pre-wrap; }
 .foot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 18px; }
+
+/* Editable two-line page header (TicketHeader), shown in the shared header band */
+.th { display: flex; align-items: flex-start; gap: 12px; }
+.band .th-title { font-size: clamp(1.4rem, 2.4vw, 1.625rem); }
+.band .th-sub { margin: 6px 0 0; font-size: 17px; }
+.th-pen { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--dbark-edge); border-radius: 4px; background: none; color: var(--ink); margin-top: -6px; }
+.th-pen:hover { border-color: var(--ink); }
+.th-fields { display: grid; gap: 10px; max-width: 560px; }
+.th-edit .f input { background: var(--bg); }
+.th-acts { display: flex; gap: 8px; margin-top: 14px; }
