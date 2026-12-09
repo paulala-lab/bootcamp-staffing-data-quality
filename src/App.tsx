@@ -4,6 +4,7 @@ import { SAMPLE_REQUEST } from './data/sample';
 import { PEOPLE } from './data/people';
 import { parseRequest } from './lib/parseRequest';
 import { rank } from './lib/match';
+import { ticketTitle } from './lib/ticket';
 import RequestStep from './components/RequestStep';
 import TicketStep from './components/TicketStep';
 import PublishedStep from './components/PublishedStep';
@@ -46,25 +47,46 @@ export default function App() {
     setStep(1);
   };
 
+  const page =
+    step === 1
+      ? {
+          title: 'New staffing request',
+          sub: "Paste the request the way you'd write it in Slack or an email. The assistant turns it into a complete ticket and asks about anything that's unclear.",
+        }
+      : step === 2
+        ? {
+            title: (ticket && ticketTitle(ticket)) || 'New ticket',
+            sub: 'Drafted by the assistant from your request. Check the fields, answer the questions, then publish to the staffing board.',
+          }
+        : {
+            title: 'Ticket published',
+            sub: "It's on the staffing board, and the shortlist went to staffing for a decision. You'll get a message when someone is confirmed.",
+          };
+
   return (
     <>
       <header className="bar">
-        <div className="brand">
-          <span className="mark" aria-hidden="true">S</span>
-          Staffing desk
+        <div className="bar-in">
+          <div className="brand">Staffing desk</div>
+          <ol className="steps" aria-label="Progress">
+            {STEPS.map((label, i) => {
+              const n = i + 1;
+              return (
+                <li key={label} className={n === step ? 'on' : n < step ? 'past' : ''} aria-current={n === step ? 'step' : undefined}>
+                  <b>{n < step ? '✓' : n}</b>
+                  {label}
+                </li>
+              );
+            })}
+          </ol>
         </div>
-        <ol className="steps" aria-label="Progress">
-          {STEPS.map((label, i) => {
-            const n = i + 1;
-            return (
-              <li key={label} className={n === step ? 'on' : n < step ? 'done' : ''} aria-current={n === step ? 'step' : undefined}>
-                <b>{n}</b>
-                {label}
-              </li>
-            );
-          })}
-        </ol>
       </header>
+      <div className="band">
+        <div className={`band-in${step === 3 ? ' published' : ''}`} role={step === 3 ? 'status' : undefined}>
+          <h1>{page.title}</h1>
+          <p>{page.sub}</p>
+        </div>
+      </div>
       <main className="wrap">
         <section>
           {step === 1 && (

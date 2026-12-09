@@ -8,16 +8,9 @@ interface Props {
 export default function RequestStep({ raw, onChange, onCreate, onUseSample }: Props) {
   return (
     <>
-      <div className="lead">
-        <h1>New staffing request</h1>
-        <p>
-          Paste the request the way you'd write it in Slack or an email. The assistant turns it into a complete ticket
-          and asks about anything that's unclear.
-        </p>
-      </div>
       <div className="card">
         <label htmlFor="raw" className="field-label">
-          Your request
+          What do you need?
         </label>
         <textarea id="raw" spellCheck={false} value={raw} onChange={(e) => onChange(e.target.value)} />
         <div className="hint">

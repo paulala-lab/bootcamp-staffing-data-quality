@@ -1,5 +1,5 @@
 import type { Question, Ticket, TicketField } from '../types';
-import { completeness, isFilled, missingFields, ticketTitle } from '../lib/ticket';
+import { completeness, isFilled, missingFields } from '../lib/ticket';
 import QuestionBox from './QuestionBox';
 import CompletenessMeter from './CompletenessMeter';
 import ChipInput from './ChipInput';
@@ -36,10 +36,6 @@ export default function TicketStep({ ticket, questions, raw, onChange, onAnswer,
 
   return (
     <>
-      <div className="lead">
-        <h1>{ticketTitle(ticket) || 'New ticket'}</h1>
-        <p>Drafted by the assistant from your request. Check the fields, answer the questions, then publish to the staffing board.</p>
-      </div>
       <QuestionBox questions={questions} onAnswer={onAnswer} />
       <div className="card">
         <CompletenessMeter pct={completeness(ticket)} missing={missing} questionsLeft={questions.length} />

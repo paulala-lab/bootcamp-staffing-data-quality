@@ -35,10 +35,6 @@ export default function PublishedStep({ ticket: t, shortlist, onNew }: Props) {
 
   return (
     <>
-      <div className="done" role="status">
-        <h2>Ticket published</h2>
-        <p>It's on the staffing board, and the shortlist went to staffing for a decision. You'll get a message when someone is confirmed.</p>
-      </div>
       <div className="card">
         <h2 style={{ fontSize: 22, marginBottom: 14 }}>{ticketTitle(t)}</h2>
         <dl>
