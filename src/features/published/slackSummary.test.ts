@@ -15,3 +15,25 @@ describe('slackSummary', () => {
     expect(text.match(/AI shortlist:/g)).toHaveLength(2);
   });
 });
+
+describe('slackSummary options', () => {
+  const t = twoRoleTicket();
+  const shortlists = t.roles.map((_, i) => rank(PEOPLE, roleNeed(t, i)).slice(0, 2));
+  const plain = slackSummary(t, shortlists);
+
+  it('is unchanged without options', () => {
+    expect(slackSummary(t, shortlists, {})).toBe(plain);
+  });
+
+  it('adds the learning line only when asked', () => {
+    expect(plain).not.toContain('Learning opportunity');
+    expect(slackSummary(t, shortlists, { learning: true })).toContain('Learning opportunity');
+  });
+
+  it('wraps the post in an opener and a P.S. for the smile', () => {
+    const text = slackSummary(t, shortlists, { smile: true });
+    expect(text.startsWith(':tada:')).toBe(true);
+    expect(text.endsWith('bragging rights.')).toBe(true);
+    expect(text).toContain(plain);
+  });
+});
