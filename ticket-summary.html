@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ticket published · Staffing tool</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --spruce-green: #074A41;
+      --futurice-green: #009F77;
+      --dawn-rose: #FFBAB6;
+      --dusk-orange: #FF8064;
+      --light-bark: #E1DCD7;
+      --dark-bark: #C4B8AB;
+      --snow-white: #FDFCFD;
+      --pitch-black: #0F0F0F;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--spruce-green);
+      color: var(--pitch-black);
+      font-family: 'Manrope', Arial, sans-serif;
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+    .top { max-width: 760px; margin: 0 auto; padding: 32px 24px 0; }
+    .top img { width: 128px; height: auto; display: block; }
+    main { max-width: 760px; margin: 0 auto; padding: 24px 24px 72px; display: grid; gap: 24px; }
+
+    .overline { font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.875rem; margin: 0 0 8px; }
+    h1, h2 { font-weight: 400; margin: 0; line-height: 1.1; letter-spacing: -0.01em; }
+    h1 { font-size: clamp(2rem, 6vw, 2.75rem); letter-spacing: -0.02em; }
+    h2 { font-size: 1.75rem; }
+    h3 { font-size: 1.125rem; font-weight: 700; margin: 0 0 12px; }
+    .teaser { font-size: 1.125rem; line-height: 1.4; margin: 16px 0 0; max-width: 34em; }
+
+    .banner { background: var(--dawn-rose); border-radius: 8px; padding: 32px; }
+    .card { background: var(--snow-white); border-radius: 8px; padding: 32px; }
+
+    dl { display: grid; grid-template-columns: 140px 1fr; gap: 10px 16px; margin: 24px 0 0; }
+    dt { opacity: 0.65; }
+    dd { margin: 0; font-weight: 700; }
+    dd.normal { font-weight: 400; }
+
+    .status {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--dusk-orange); border-radius: 999px;
+      padding: 4px 14px; font-weight: 700;
+    }
+    .status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pitch-black); animation: pulse 1.4s ease-in-out infinite; }
+    @keyframes pulse { 50% { opacity: 0.25; } }
+    @media (prefers-reduced-motion: reduce) { .status .dot { animation: none; } }
+
+    .rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--light-bark); }
+    .rows li { display: grid; grid-template-columns: 1fr 120px; gap: 6px 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--light-bark); }
+    .rows .name { font-weight: 700; }
+    .tag { background: var(--light-bark); border-radius: 4px; padding: 1px 8px; font-weight: 700; margin-left: 8px; }
+    .rows li:first-child .tag { background: var(--futurice-green); color: var(--snow-white); }
+    .bar { height: 8px; border-radius: 4px; background: var(--light-bark); overflow: hidden; }
+    .bar span { display: block; height: 100%; background: var(--futurice-green); border-radius: 4px; }
+    .pct { font-weight: 700; text-align: right; }
+    .rows .meta { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 120px; gap: 16px; align-items: center; }
+
+    pre {
+      background: var(--light-bark); border-radius: 8px; padding: 20px;
+      margin: 0; white-space: pre-wrap; word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8125rem; line-height: 1.6;
+    }
+    .toggle { display: flex; align-items: center; gap: 10px; margin: 16px 0 0; cursor: pointer; font-weight: 700; }
+    .toggle input { accent-color: var(--futurice-green); width: 18px; height: 18px; }
+    .toggle small { font-weight: 400; opacity: 0.65; }
+
+    .actions { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+    button { font: inherit; font-weight: 700; padding: 10px 20px; border-radius: 4px; cursor: pointer; }
+    .btn-primary { background: var(--futurice-green); color: var(--snow-white); border: 1.5px solid var(--futurice-green); }
+    .btn-primary:hover { background: var(--spruce-green); border-color: var(--spruce-green); }
+    .btn-secondary { background: transparent; color: var(--pitch-black); border: 1.5px solid var(--spruce-green); }
+    .btn-secondary:hover { background: var(--light-bark); }
+    button:focus-visible, .toggle input:focus-visible { outline: 3px solid var(--dusk-orange); outline-offset: 2px; }
+
+    .wanted { display: flex; align-items: stretch; gap: 20px; margin-bottom: 28px; }
+    .wanted img { width: 104px; height: auto; flex: none; align-self: flex-end; display: block; }
+    .bubble { position: relative; background: var(--light-bark); border-radius: 16px; padding: 22px 28px; font-size: 1.375rem; line-height: 1.3; font-weight: 700; margin: 0; cursor: pointer; flex: 1; min-height: 104px; display: flex; flex-direction: column; justify-content: center; }
+    .bubble::after { content: ""; position: absolute; left: -12px; bottom: 28px; border: 12px solid transparent; border-right-color: var(--light-bark); border-left: 0; }
+    .bubble small { display: block; font-size: 1rem; font-weight: 400; opacity: 0.65; margin-top: 4px; }
+
+    .learn { background: var(--light-bark); }
+    .learn .head { display: flex; gap: 20px; align-items: center; }
+    .learn .head img { width: 64px; height: auto; flex: none; }
+    .learn .toggle { margin-top: 20px; }
+
+    .learners { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
+    .learner { background: var(--snow-white); border-radius: 8px; padding: 20px; opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease, box-shadow .2s; }
+    .learners.in .learner { opacity: 1; transform: none; }
+    .learners.in .learner:nth-child(2) { transition-delay: .15s; }
+    .learners.in .learner:nth-child(3) { transition-delay: .3s; }
+    .learners.in .learner:hover { transform: translateY(-4px); }
+    .learner .name { font-weight: 700; font-size: 1.125rem; }
+    .learner .now { opacity: 0.65; margin: 0 0 12px; }
+    .learner .want { background: var(--dawn-rose); border-radius: 4px; padding: 2px 8px; font-weight: 700; display: inline-block; }
+    .learner .quip { margin: 12px 0 0; }
+    .eg { margin: 16px 0 0; opacity: 0.65; }
+    @media (prefers-reduced-motion: reduce) { .learner { opacity: 1; transform: none; transition: none; } }
+    @media (max-width: 700px) { .learners { grid-template-columns: 1fr; } .bubble { font-size: 1.125rem; padding: 16px 20px; } .wanted img { width: 72px; } }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 24px);
+      background: var(--pitch-black); color: var(--snow-white);
+      padding: 12px 20px; border-radius: 8px; font-weight: 700;
+      opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 560px) {
+      .banner, .card { padding: 24px; }
+      dl { grid-template-columns: 1fr; gap: 2px; }
+      dd { margin-bottom: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top"><img src="assets/futurice-wordmark-white.svg" alt="Futurice"></div>
+
+  <main>
+    <section class="banner">
+      <p class="overline">Ticket published</p>
+      <h1>Your ticket just left the building</h1>
+      <p class="teaser">It's on the staffing board and the shortlist is with staffing for a decision. You'll get a message when someone is confirmed. Until then, you have our permission to make coffee.</p>
+    </section>
+
+    <section class="card">
+      <div class="wanted">
+        <img src="assets/person.svg" alt="Icon of a person">
+        <div class="bubble" id="bubble" title="Click for another thought"><span id="bubbleText">Wanted: one human Senior UX Designer.</span><small>Pixels optional, taste required.</small></div>
+      </div>
+      <p class="overline">The opportunity</p>
+      <h2>Senior UX Designer · Navigation &amp; Instrument cluster · Automotive</h2>
+      <dl>
+        <dt>Client</dt><dd>Automotive OEM (confidential)</dd>
+        <dt>Start</dt><dd>4 Jan 2027</dd>
+        <dt>Allocation</dt><dd>60% (3 days)</dd>
+        <dt>Duration</dt><dd>3 months</dd>
+        <dt>Location</dt><dd>Munich, 2-3 days on site</dd>
+        <dt>Languages</dt><dd>English; German nice-to-have</dd>
+        <dt>Must-have</dt><dd>Navigation, Instrument cluster, Design systems</dd>
+        <dt>Nice-to-have</dt><dd>German</dd>
+        <dt>Status</dt>
+        <dd class="normal"><span class="status" id="status" title="Click for an update"><span class="dot"></span><span id="statusText">Waiting for staffing decision</span></span></dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <p class="overline">AI shortlist</p>
+      <h2>Three great people walk into a Slack channel</h2>
+      <p class="teaser" style="margin-bottom:24px">Ranked by how well their skills match the must-haves. A human makes the final call, and skills are not the whole story (see below).</p>
+      <ul class="rows">
+        <li><div><span class="name">Mira Kowalski</span><span class="tag">Chef's kiss</span></div><div class="pct">96%</div><div class="meta"><div class="bar"><span style="width:96%"></span></div><span></span></div></li>
+        <li><div><span class="name">Aylin Demir</span><span class="tag">Solid contender</span></div><div class="pct">65%</div><div class="meta"><div class="bar"><span style="width:65%"></span></div><span></span></div></li>
+        <li><div><span class="name">Lukas Brandt</span><span class="tag">Dark horse</span></div><div class="pct">54%</div><div class="meta"><div class="bar"><span style="width:54%"></span></div><span></span></div></li>
+      </ul>
+    </section>
+
+    <section class="card learn">
+      <div class="head">
+        <img src="assets/growth.svg" alt="Icon of growth">
+        <div>
+          <p class="overline">Best learning opportunity</p>
+          <h2>A skills match is one way to find the right person</h2>
+        </div>
+      </div>
+      <p class="teaser">The shortlist shows who already knows this work. Somewhere out there, a colleague may be dying to learn navigation or instrument clusters, and a project like this is exactly how they would. Curiosity does not show up in a skills match, so let's leave a door open for it.</p>
+      <div class="learners" id="learners-list">
+        <div class="learner"><div class="name">Noor Hakimi</div><p class="now">Junior UX Designer</p><span class="want">Wants to learn: Instrument clusters</span><p class="quip">Has opinions about dashboards. Strong ones.</p></div>
+        <div class="learner"><div class="name">Jonas Weber</div><p class="now">Service Designer</p><span class="want">Wants to learn: Navigation</span><p class="quip">Gets lost on purpose, for research.</p></div>
+        <div class="learner"><div class="name">Priya Nair</div><p class="now">Visual Designer</p><span class="want">Wants to learn: Design systems</span><p class="quip">Already names her components. Fondly.</p></div>
+      </div>
+      <p class="eg">Example suggestions, not real data yet.</p>
+      <label class="toggle"><input type="checkbox" id="learners" checked><span>Also invite colleagues who want to learn this <small>(adds a line to the Slack post)</small></span></label>
+    </section>
+
+    <section class="card">
+      <h3>Slack summary for #staffing</h3>
+      <pre id="summary"></pre>
+      <label class="toggle"><input type="checkbox" id="smile"><span>Add a smile to the post <small>(optional, harmless)</small></span></label>
+      <div class="actions">
+        <button class="btn-primary" id="copy">Copy summary</button>
+        <button class="btn-secondary" id="again">New request</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    var base = [
+      ':briefcase: New opportunity: Senior UX Designer · Navigation & Instrument cluster · Automotive',
+      'Client: Automotive OEM (confidential)',
+      'Start 4 Jan 2027 · 60% (3 days) · 3 months · Munich, 2-3 days on site',
+      'Must-have: Navigation, Instrument cluster, Design systems',
+      'Nice-to-have: German',
+      'Languages: English; German nice-to-have',
+      'AI shortlist: Mira Kowalski (96%), Aylin Demir (65%), Lukas Brandt (54%)'
+    ];
+    var smileLines = [
+      ':tada: Fresh opportunity, handle with care and enthusiasm.',
+      'P.S. Whoever says yes first gets bragging rights.'
+    ];
+    var learnLine = 'Learning opportunity: open to colleagues who want to learn this on the job. Raise your hand!';
+    var summary = document.getElementById('summary');
+    var learners = document.getElementById('learners');
+    var smile = document.getElementById('smile');
+    function text() {
+      var lines = base.slice();
+      if (learners.checked) lines.push(learnLine);
+      return smile.checked ? [smileLines[0]].concat(lines, [smileLines[1]]).join('\n') : lines.join('\n');
+    }
+    function render() { summary.textContent = text(); }
+    smile.addEventListener('change', render);
+    learners.addEventListener('change', render);
+    render();
+
+    var toast = document.getElementById('toast'), timer;
+    function say(msg) {
+      toast.textContent = msg; toast.classList.add('show');
+      clearTimeout(timer); timer = setTimeout(function () { toast.classList.remove('show'); }, 2600);
+    }
+
+    document.getElementById('copy').addEventListener('click', function () {
+      var done = function () { say('Copied. Go forth and post.'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text()).then(done, function () { say('Copy failed. Select the text and copy it by hand.'); });
+      } else { say('Copy is not available here. Select the text by hand.'); }
+    });
+    document.getElementById('again').addEventListener('click', function () {
+      say('Fresh page, fresh start. (Demo only, nothing was reset.)');
+    });
+
+    var list = document.getElementById('learners-list');
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es, o) { es.forEach(function (e) { if (e.isIntersecting) { list.classList.add('in'); o.disconnect(); } }); }, { threshold: 0.3 }).observe(list);
+    } else { list.classList.add('in'); }
+
+    var thoughts = [
+      'Wanted: one human Senior UX Designer.',
+      'Must love grids. Must forgive other people\'s kerning.',
+      'Ask me about my design system. Actually, please do.',
+      'Dark mode or light mode? Choose wisely.',
+      'No, I will not make the logo bigger.'
+    ];
+    var ti = 0, bt = document.getElementById('bubbleText');
+    document.getElementById('bubble').addEventListener('click', function () { ti = (ti + 1) % thoughts.length; bt.textContent = thoughts[ti]; });
+
+    var updates = [
+      'Waiting for staffing decision',
+      'Staffing is reading the shortlist, twice',
+      'Someone is opening the calendar',
+      'A very serious staffing meeting is happening',
+      'Staffing is checking who is really free in January'
+    ];
+    var i = 0, st = document.getElementById('statusText');
+    function next() { i = (i + 1) % updates.length; st.textContent = updates[i]; }
+    setInterval(next, 5000);
+    document.getElementById('status').addEventListener('click', next);
+  </script>
+</body>
+</html>
