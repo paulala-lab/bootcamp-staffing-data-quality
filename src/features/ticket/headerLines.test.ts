@@ -1,20 +1,43 @@
 import { describe, expect, it } from 'vitest';
-import { headerLines } from './headerLines';
+import { headerLines, languagesShort } from './headerLines';
 import { twoRoleTicket } from '../../test/fixtures';
 
+const oneRole = () => {
+  const t = twoRoleTicket();
+  t.roles = [t.roles[0]];
+  return t;
+};
+
 describe('headerLines', () => {
-  it('drafts the title from the role and the subtitle from the domain', () => {
+  it('puts the role in the title and location, seniority, languages and FTE below', () => {
+    const t = { ...oneRole(), loc: 'Munich, hybrid', lang: 'English; German nice-to-have', alloc: '60%' };
+    expect(headerLines(t)).toEqual({
+      title: 'UX Designer',
+      subtitle: 'Munich, hybrid · Senior · English, German (nice-to-have) · 60% FTE',
+    });
+  });
+
+  it('leaves out what is not filled', () => {
+    const t = { ...oneRole(), loc: '', alloc: '' };
+    t.roles = [{ ...t.roles[0], sen: '' }];
+    expect(headerLines({ ...t, lang: 'English' }).subtitle).toBe('English');
+    expect(headerLines({ ...t, lang: '' }).subtitle).toBe('');
+  });
+
+  it('joins several roles', () => {
     const t = twoRoleTicket();
-    t.roles = [t.roles[0]];
-    expect(headerLines(t)).toEqual({ title: 'Senior UX Designer', subtitle: 'Automotive' });
+    expect(headerLines(t).title).toBe('UX Designer + AI Engineer');
+    expect(headerLines(t).subtitle).toContain('Senior + Mid');
   });
 
-  it('joins several roles in the title', () => {
-    expect(headerLines(twoRoleTicket()).title).toBe('Senior UX Designer + Mid AI Engineer');
+  it('falls back when there is no role', () => {
+    expect(headerLines({ ...twoRoleTicket(), roles: [] }).title).toBe('New ticket');
   });
+});
 
-  it('falls back when there are no roles or no domain', () => {
-    const t = { ...twoRoleTicket(), roles: [], domain: '' };
-    expect(headerLines(t)).toEqual({ title: 'New ticket', subtitle: '' });
+describe('languagesShort', () => {
+  it('reads well on one line', () => {
+    expect(languagesShort('English and German')).toBe('English, German');
+    expect(languagesShort('English; German and French nice-to-have')).toBe('English, German, French (nice-to-have)');
   });
 });

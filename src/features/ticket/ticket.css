@@ -38,10 +38,8 @@
 .src p { background: var(--panel); border-radius: 4px; padding: 12px; margin: 8px 0 0; white-space: pre-wrap; }
 .foot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 18px; }
 
-/* Editable two-line page header (TicketHeader), shown in the shared header band */
+/* Editable two-line page header (TicketHeader). Font sizes come from the shared band, same as the other steps. */
 .th { display: flex; align-items: flex-start; gap: 12px; }
-.band .th-title { font-size: clamp(1.4rem, 2.4vw, 1.625rem); }
-.band .th-sub { margin: 6px 0 0; font-size: 17px; }
 .th-pen { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--dbark-edge); border-radius: 4px; background: none; color: var(--ink); margin-top: -6px; }
 .th-pen:hover { border-color: var(--ink); }
 .th-fields { display: grid; gap: 10px; max-width: 560px; }
