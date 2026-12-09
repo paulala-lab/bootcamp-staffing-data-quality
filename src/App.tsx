@@ -4,9 +4,10 @@ import { SAMPLE_REQUEST } from './features/request/sample';
 import { PEOPLE } from './features/talent/people';
 import { parseRequest } from './features/ticket/parseRequest';
 import { rank } from './features/talent/match';
-import { roleLabel, roleNeed, ticketTitle } from './shared/ticket';
+import { roleLabel, roleNeed } from './shared/ticket';
 import RequestStep from './features/request/RequestStep';
 import TicketStep from './features/ticket/TicketStep';
+import TicketHeader from './features/ticket/TicketHeader';
 import PublishedStep from './features/published/PublishedStep';
 import TalentPanel from './features/talent/TalentPanel';
 
@@ -66,10 +67,7 @@ export default function App() {
           sub: "Paste the request the way you'd write it in Slack or an email. The assistant turns it into a complete ticket and asks about anything that's unclear.",
         }
       : step === 2
-        ? {
-            title: (ticket && ticketTitle(ticket)) || 'New ticket',
-            sub: 'Drafted by the assistant from your request. Check the fields, answer the questions, then publish to the staffing board.',
-          }
+        ? { title: 'New ticket', sub: '' } // with a ticket, TicketHeader replaces this
         : {
             title: 'Ticket published',
             sub: "It's on the staffing board, and the shortlist went to staffing for a decision. You'll get a message when someone is confirmed.",
@@ -95,8 +93,14 @@ export default function App() {
       </header>
       <div className="band">
         <div className={`band-in${step === 3 ? ' published' : ''}`} role={step === 3 ? 'status' : undefined}>
-          <h1>{page.title}</h1>
-          <p>{page.sub}</p>
+          {step === 2 && ticket ? (
+            <TicketHeader ticket={ticket} />
+          ) : (
+            <>
+              <h1>{page.title}</h1>
+              {page.sub && <p>{page.sub}</p>}
+            </>
+          )}
         </div>
       </div>
       <main className="wrap">
