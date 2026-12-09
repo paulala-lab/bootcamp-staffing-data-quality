@@ -26,11 +26,9 @@ Task: Staffing tool improvements.
 | Name | GitHub username | Role |
 | --- | --- | --- |
 | Paula | paulala-lab | Repo and Vercel owner (proposed) |
-| Beyza | add | add |
-| Jett | add | add |
-| Jennifer | add | add |
-
-|  |  |  |
+| Beyza | beyzaozsel-maker | Team member |
+| Jett | JettenP | Team member |
+| Jennifer | skupinjennifer-alt | Team member |
 
 ## Stack
 
