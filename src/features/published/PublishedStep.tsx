@@ -1,9 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Ticket } from '../../shared/types';
 import type { RankedPerson } from '../talent/match';
+import { PEOPLE } from '../talent/people';
 import { roleLabel, ticketTitle } from '../../shared/ticket';
 import { slackSummary } from './slackSummary';
+import { findLearners } from './learners';
 import './published.css';
+
+const personIcon = new URL('./assets/wanted-person.svg', import.meta.url).href;
+const growthIcon = new URL('./assets/learning-growth.svg', import.meta.url).href;
 
 interface Props {
   ticket: Ticket;
@@ -12,42 +17,109 @@ interface Props {
   onNew: () => void;
 }
 
+const THOUGHTS = [
+  'Pixels optional, taste required.',
+  "Must love grids. Must forgive other people's kerning.",
+  'Ask me about my design system. Actually, please do.',
+  'Dark mode or light mode? Choose wisely.',
+  'No, I will not make the logo bigger.',
+];
+
+const STATUS_UPDATES = [
+  'Waiting for staffing decision',
+  'Staffing is reading the shortlist, twice',
+  'Someone is opening the calendar',
+  'A very serious staffing meeting is happening',
+  'Staffing is checking who is really free in the start month',
+];
+
+const QUIPS = [
+  'Has opinions about this topic. Strong ones.',
+  'Asks the good questions in every workshop.',
+  'Already reads the documentation for fun.',
+];
+
+const TAGS = ["Chef's kiss", 'Solid contender', 'Dark horse'];
+
 export default function PublishedStep({ ticket: t, shortlists, onNew }: Props) {
-  const [copyLabel, setCopyLabel] = useState('Copy summary');
-  const summary = slackSummary(t, shortlists);
+  const [smile, setSmile] = useState(false);
+  const [inviteLearners, setInviteLearners] = useState(true);
+  const [thought, setThought] = useState(0);
+  const [status, setStatus] = useState(0);
+  const [toast, setToast] = useState('');
+  const toastTimer = useRef<number>(undefined);
+
+  const learners = useMemo(() => findLearners(t, PEOPLE, shortlists), [t, shortlists]);
+  const summary = slackSummary(t, shortlists, { smile, learning: inviteLearners && learners.length > 0 });
+
+  // The status line cycles on its own, and on click.
+  useEffect(() => {
+    const id = window.setInterval(() => setStatus((s) => (s + 1) % STATUS_UPDATES.length), 5000);
+    return () => window.clearInterval(id);
+  }, []);
+  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
+
+  const say = (message: string) => {
+    setToast(message);
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(''), 2600);
+  };
 
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(summary);
-      setCopyLabel('Copied');
+      say('Copied. Go forth and post.');
     } catch {
-      setCopyLabel('Select the text to copy');
+      say('Copy failed. Select the text and copy it by hand.');
     }
   };
 
+  const firstRole = t.roles[0];
   const rows: [string, string][] = [
     ['Client', t.client],
     ['Project', t.project],
     ['Domain', t.domain || '–'],
-    ['Priority case', t.priority],
-    ['Likelihood', t.likelihood],
+    ['Priority case', t.priority || '–'],
+    ['Likelihood', t.likelihood || '–'],
     ['Start', t.start],
     ['Allocation', t.alloc],
     ['Duration', t.dur],
     ['Location', t.loc],
     ['Languages', t.lang],
     ...t.roles.map((r, i): [string, string] => [
-      `Role ${i + 1}`,
-      `${roleLabel(r)}. Must-have: ${r.must.join(', ')}${r.nice.length ? `. Nice-to-have: ${r.nice.join(', ')}` : ''}`,
+      t.roles.length > 1 ? `Role ${i + 1}` : 'Role',
+      `${roleLabel(r)}. Must-have: ${r.must.join(', ') || '–'}${r.nice.length ? `. Nice-to-have: ${r.nice.join(', ')}` : ''}`,
     ]),
     ['Team', t.team || 'Nobody yet'],
     ['Contact', t.contact || 'Not given'],
   ];
 
   return (
-    <>
-      <div className="card published-card">
-        <h2 style={{ fontSize: 22, marginBottom: 14 }}>{ticketTitle(t)}</h2>
+    <div className="pub">
+      <section className="pub-banner">
+        <h2>Your ticket just left the building</h2>
+        <p className="pub-teaser">
+          Staffing has the shortlist now. Until someone is confirmed, you have our permission to make coffee.
+        </p>
+      </section>
+
+      <section className="pub-card">
+        <div className="pub-wanted">
+          <img src={personIcon} alt="" />
+          <button
+            type="button"
+            className="pub-bubble"
+            onClick={() => setThought((n) => (n + 1) % THOUGHTS.length)}
+            title="Click for another thought"
+          >
+            <span>
+              Wanted: one human{firstRole ? ` ${roleLabel(firstRole)}` : ''}.
+            </span>
+            <small>{THOUGHTS[thought]}</small>
+          </button>
+        </div>
+        <p className="pub-overline">The opportunity</p>
+        <h2>{ticketTitle(t)}</h2>
         <dl>
           {rows.map(([k, v]) => (
             <div key={k} style={{ display: 'contents' }}>
@@ -56,21 +128,106 @@ export default function PublishedStep({ ticket: t, shortlists, onNew }: Props) {
             </div>
           ))}
           <dt>Status</dt>
-          <dd>
-            <span className="pill fresh">Waiting for staffing decision</span>
+          <dd className="normal">
+            <button
+              type="button"
+              className="pub-status"
+              onClick={() => setStatus((s) => (s + 1) % STATUS_UPDATES.length)}
+              title="Click for an update"
+            >
+              <span className="pub-dot" aria-hidden="true" />
+              {STATUS_UPDATES[status]}
+            </button>
           </dd>
         </dl>
-        <h3 style={{ fontSize: 16, marginTop: 20 }}>Slack summary for #staffing</h3>
+      </section>
+
+      <section className="pub-card">
+        <p className="pub-overline">AI shortlist</p>
+        <h2>Three great people walk into a Slack channel</h2>
+        <p className="pub-teaser">
+          Ranked by how well their skills match the must-haves. A human makes the final call, and skills are not the whole story
+          (see below).
+        </p>
+        {t.roles.map((r, i) => (
+          <div key={r.id}>
+            {t.roles.length > 1 && <h3 className="pub-role">{roleLabel(r)}</h3>}
+            <ul className="pub-rows">
+              {(shortlists[i] || []).map(({ person, result }, n) => (
+                <li key={person.name}>
+                  <div>
+                    <span className="pub-name">{person.name}</span>
+                    <span className={`pub-tag${n === 0 ? ' top' : ''}`}>{TAGS[n] ?? 'Worth a look'}</span>
+                  </div>
+                  <div className="pub-pct">{result.pct}%</div>
+                  <div className="pub-meta">
+                    <div className="pub-meter" role="img" aria-label={`${result.pct} percent match`}>
+                      <span style={{ width: `${result.pct}%` }} />
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            {(shortlists[i] || []).length === 0 && <p className="pub-note">No matches for this role yet.</p>}
+          </div>
+        ))}
+      </section>
+
+      {learners.length > 0 && (
+        <section className="pub-card pub-learn">
+          <div className="pub-head">
+            <img src={growthIcon} alt="" />
+            <div>
+              <p className="pub-overline">Best learning opportunity</p>
+              <h2>A skills match is one way to find the right person</h2>
+            </div>
+          </div>
+          <p className="pub-teaser">
+            The shortlist shows who already knows this work. Somewhere out there, a colleague may be dying to learn it, and a
+            project like this is exactly how they would. Curiosity does not show up in a skills match, so let's leave a door open
+            for it.
+          </p>
+          <ul className="pub-learners">
+            {learners.map(({ person, wants }, i) => (
+              <li key={person.name}>
+                <div className="pub-name">{person.name}</div>
+                <p className="pub-now">{person.title}</p>
+                <span className="pub-want">Wants to learn: {wants}</span>
+                <p className="pub-quip">{QUIPS[i % QUIPS.length]}</p>
+              </li>
+            ))}
+          </ul>
+          <label className="pub-toggle">
+            <input type="checkbox" checked={inviteLearners} onChange={(e) => setInviteLearners(e.target.checked)} />
+            <span>
+              Also invite colleagues who want to learn this <small>(adds a line to the Slack post)</small>
+            </span>
+          </label>
+        </section>
+      )}
+
+      <section className="pub-card">
+        <h3>Slack summary for #staffing</h3>
         <pre>{summary}</pre>
-        <div className="row">
-          <button className="btn" onClick={copy}>
-            {copyLabel}
+        <label className="pub-toggle">
+          <input type="checkbox" checked={smile} onChange={(e) => setSmile(e.target.checked)} />
+          <span>
+            Add a smile to the post <small>(optional, harmless)</small>
+          </span>
+        </label>
+        <div className="row pub-actions">
+          <button className="btn pri" onClick={copy}>
+            Copy summary
           </button>
-          <button className="btn pri" onClick={onNew}>
+          <button className="btn" onClick={onNew}>
             New request
           </button>
         </div>
+      </section>
+
+      <div className={`pub-toast${toast ? ' show' : ''}`} role="status" aria-live="polite">
+        {toast}
       </div>
-    </>
+    </div>
   );
 }
