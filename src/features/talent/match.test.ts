@@ -106,9 +106,7 @@ describe('role type', () => {
   });
 
   it('keeps engineers off the shortlist for a design role', () => {
-    const top3 = rank(PEOPLE, sampleTicket())
-      .slice(0, 3)
-      .map((r) => r.person.title);
+    const top3 = rank(PEOPLE, sampleTicket()).slice(0, 3).map((r) => r.person.title);
     expect(top3.every((t) => roleFamily(t) === 'design')).toBe(true);
   });
 });
@@ -128,11 +126,7 @@ describe('growth and goals', () => {
   it('sees a growth opportunity when someone is new to a skill but keen on it', () => {
     const lukas = score(person('Lukas Brandt'), serviceDesigner());
     expect(lukas.fit).toBe('growth');
-    expect(lukas.skills.find((s) => s.skill === 'Service design')).toMatchObject({
-      level: 0,
-      interest: 3,
-      verdict: 'grow',
-    });
+    expect(lukas.skills.find((s) => s.skill === 'Service design')).toMatchObject({ level: 0, interest: 3, verdict: 'grow' });
     expect(lukas.reasons).toContainEqual({ kind: 'gr', text: 'Wants to grow in Service design' });
   });
 

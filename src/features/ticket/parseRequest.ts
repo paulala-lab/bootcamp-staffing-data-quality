@@ -240,9 +240,7 @@ export function parseRequest(text: string): ParseResult {
     });
 
   // Likelihood
-  const likely = from('likelihood').match(
-    /(?:likelihood|likely|chance)\D{0,12}(\d{2,3})\s*%|(\d{2,3})\s*%\s*(?:likely|likelihood|chance|sure)/,
-  );
+  const likely = from('likelihood').match(/(?:likelihood|likely|chance)\D{0,12}(\d{2,3})\s*%|(\d{2,3})\s*%\s*(?:likely|likelihood|chance|sure)/);
   if (likely) ticket.likelihood = `${likely[1] || likely[2]}%`;
   else if (labels.likelihood && percents(labels.likelihood).length) ticket.likelihood = percents(labels.likelihood)[0];
   else if (/\b(signed|confirmed|won)\b/.test(s)) ticket.likelihood = '100%';

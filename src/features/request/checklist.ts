@@ -127,10 +127,7 @@ function fromFreeText(text: string, { ticket: t, questions }: ParseResult): Reco
     priority: or(t.priority),
     start: or(t.start, asked('start') ? 'Two different dates mentioned' : ''),
     dur: or(t.dur, /\btbd\b|\btba\b|open[- ]ended|longer|not sure/.test(s) ? 'Not decided yet' : ''),
-    roles: or(
-      role.role && role.sen ? `${role.sen} ${role.role}${skills}` : '',
-      role.role ? `${role.role}${skills}. Seniority not given` : '',
-    ),
+    roles: or(role.role && role.sen ? `${role.sen} ${role.role}${skills}` : '', role.role ? `${role.role}${skills}. Seniority not given` : ''),
     alloc: or(t.alloc, asked('alloc') ? 'Given as a range' : ''),
     // The parser assumes English when nothing is said, so only count a language that is named.
     lang: or(/english|german|finnish|swedish|language/.test(s) ? t.lang : ''),
