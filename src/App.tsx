@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Question, Ticket } from './shared/types';
-import { SAMPLE_REQUEST } from './features/request/sample';
 import { PEOPLE } from './features/talent/people';
 import { parseRequest } from './features/ticket/parseRequest';
 import { rank } from './features/talent/match';
 import { roleLabel, roleNeed, ticketTitle } from './shared/ticket';
+import { SAMPLE_REQUEST } from './features/request/sample';
 import RequestStep from './features/request/RequestStep';
+import RequestChecklist from './features/request/RequestChecklist';
+import NextSteps from './features/request/NextSteps';
 import TicketStep from './features/ticket/TicketStep';
 import PublishedStep from './features/published/PublishedStep';
 import TalentPanel from './features/talent/TalentPanel';
@@ -63,7 +65,7 @@ export default function App() {
     step === 1
       ? {
           title: 'New staffing request',
-          sub: "Paste the request the way you'd write it in Slack or an email. The assistant turns it into a complete ticket and asks about anything that's unclear.",
+          sub: "Paste the request the way you'd write it, or upload a brief. The assistant turns it into a complete ticket and asks about anything that's unclear.",
         }
       : step === 2
         ? {
@@ -97,12 +99,13 @@ export default function App() {
         <div className={`band-in${step === 3 ? ' published' : ''}`} role={step === 3 ? 'status' : undefined}>
           <h1>{page.title}</h1>
           <p>{page.sub}</p>
+          {step === 1 && <NextSteps />}
         </div>
       </div>
       <main className="wrap">
         <section>
           {step === 1 && (
-            <RequestStep raw={raw} onChange={setRaw} onCreate={createTicket} onUseSample={() => setRaw(SAMPLE_REQUEST)} />
+            <RequestStep raw={raw} onChange={setRaw} onCreate={createTicket} />
           )}
           {step === 2 && ticket && (
             <TicketStep
@@ -119,15 +122,19 @@ export default function App() {
           {step === 3 && ticket && <PublishedStep ticket={ticket} shortlists={rankings.map((r) => r.slice(0, 3))} onNew={startOver} />}
         </section>
         <aside>
-          <TalentPanel
-            step={step}
-            ranked={rankings[shown] || []}
-            roles={ticket ? ticket.roles.map(roleLabel) : []}
-            active={shown}
-            onPick={setActiveRole}
-            nudged={nudged}
-            onNudge={(name) => setNudged((n) => (n.includes(name) ? n : [...n, name]))}
-          />
+          {step === 1 ? (
+            <RequestChecklist text={raw} />
+          ) : (
+            <TalentPanel
+              step={step}
+              ranked={rankings[shown] || []}
+              roles={ticket ? ticket.roles.map(roleLabel) : []}
+              active={shown}
+              onPick={setActiveRole}
+              nudged={nudged}
+              onNudge={(name) => setNudged((n) => (n.includes(name) ? n : [...n, name]))}
+            />
+          )}
         </aside>
       </main>
     </>
