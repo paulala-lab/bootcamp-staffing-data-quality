@@ -53,15 +53,20 @@ export function checklist(text: string): CheckItem[] {
     const result = value === undefined ? fallback[id] : fromTemplate(id, value);
     // The ticket step asks about this field, so it isn't settled yet, even when the template fills it in.
     const ask = ASKED[id];
-    const settled = !(ask && asked.has(ask[0]) && result.status === 'found');
-    return { id, label: FIELDS[id].label, ...(settled ? result : unclear(ask![1])) };
+    if (ask && asked.has(ask[0]) && result.status === 'found') return { id, label: FIELDS[id].label, ...unclear(ask[1]) };
+    // A role the ticket step can't give a seniority to is unclear, as on the ticket.
+    const noSeniority = id === 'roles' ? parsed.ticket.roles.filter((r) => r.role && !r.sen).map((r) => r.role) : [];
+    if (noSeniority.length && result.status === 'found') {
+      return { id, label: FIELDS[id].label, ...unclear(short(`Seniority not given for ${noSeniority.join(', ')}`)) };
+    }
+    return { id, label: FIELDS[id].label, ...result };
   });
 }
 
 /** Ticket-step questions that mean a field is still unclear, with the reason the checklist shows. */
 const ASKED: Partial<Record<CheckId, [string, string]>> = {
-  start: ['start', 'No exact date yet'],
-  alloc: ['alloc', 'Changes over time or between roles'],
+  start: ['start', 'Exact date to confirm'],
+  alloc: ['alloc', 'Not one clear figure'],
   dur: ['dur', 'Not decided yet'],
   loc: ['remote', 'On-site days unclear'],
 };

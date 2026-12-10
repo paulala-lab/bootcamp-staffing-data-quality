@@ -92,6 +92,12 @@ describe('checklist and ticket agree', () => {
     expect(status(ticket, 'dur')).toBe('found');
   });
 
+  it('marks roles unclear when one of them has no seniority', () => {
+    const ticket = 'Client: Acme\nSkills/Roles:\n1. Senior UX designer\n2. Mobile developer\n   * Builds the app in React Native.';
+    expect(status(ticket, 'roles')).toBe('unclear');
+    expect(checklist(ticket).find((c) => c.id === 'roles')?.detail).toBe('Seniority not given for Mobile Developer');
+  });
+
   it('keeps a template field found when the ticket step settles it', () => {
     expect(status('Client: Acme\nStart date: 1 February 2027\nAllocation needed: 100%', 'start')).toBe('found');
   });

@@ -4,6 +4,8 @@ import { parseRequest } from '../ticket/parseRequest';
 import { checklist } from './checklist';
 import { pdfToTemplate } from './pdfTemplate';
 import { cleanPdfText, joinItems, type PdfItem } from './readPdf';
+import FJORDWAY_PDF from '../../../docs/mock-requests/fjordway-staffing-ticket.pdf?inline';
+import FJORDWAY_TXT from '../../../docs/mock-requests/fjordway-staffing-ticket.txt?raw';
 import NORTHBANK_PDF from '../../../docs/mock-requests/northbank-staffing-ticket.pdf?inline';
 import NORTHBANK_TXT from '../../../docs/mock-requests/northbank-staffing-ticket.txt?raw';
 import NRI_PDF from '../../../docs/mock-requests/nri-staffing-ticket.pdf?inline';
@@ -100,7 +102,11 @@ describe('pdfToTemplate', () => {
 });
 
 describe('mock request PDFs', () => {
-  const mocks = { northbank: [NORTHBANK_PDF, NORTHBANK_TXT], nri: [NRI_PDF, NRI_TXT] };
+  const mocks = {
+    northbank: [NORTHBANK_PDF, NORTHBANK_TXT],
+    nri: [NRI_PDF, NRI_TXT],
+    fjordway: [FJORDWAY_PDF, FJORDWAY_TXT],
+  };
   for (const [name, [pdfUrl, txt]] of Object.entries(mocks)) {
     it(`${name}: the PDF gives the same ticket and checklist as the text`, async () => {
       const pdf = await readMock(pdfUrl);
@@ -111,4 +117,14 @@ describe('mock request PDFs', () => {
       expect(statuses(pdf)).toEqual(statuses(txt));
     });
   }
+});
+
+describe('demo request with gaps', () => {
+  // Fjordway leaves things out on purpose, so a demo shows the ticket step's questions, red outlines and publish check.
+  it('asks about the unclear fields and leaves the missing ones empty', () => {
+    const { ticket, questions } = parseRequest(FJORDWAY_TXT);
+    expect(questions.map((q) => q.id)).toEqual(['start', 'alloc', 'dur', 'remote', 'priority', 'likelihood']);
+    expect([ticket.domain, ticket.team, ticket.contact, ticket.roles[1].sen]).toEqual(['', '', '', '']);
+    expect(ticket.lang).toBe('English; Swedish nice-to-have');
+  });
 });
