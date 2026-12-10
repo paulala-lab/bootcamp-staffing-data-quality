@@ -1,0 +1,38 @@
+Title: Staffing ticket
+Client: Northbank
+Project: Northbank wants to make its app simpler and help customers understand their money with AI. The app has grown one feature at a time: the home screen shows 9 different cards, product teams have built their own versions of buttons and charts, and app store reviews call it "confusing" and "cluttered" more and more often. At the same time, competitors are launching AI money assistants, and Northbank wants a version customers can trust. Several product teams are about to rebuild screens anyway, so now is the moment to fix the foundations. The goal is a refreshed app and an AI insights dashboard piloted with real customers within 4 months. The work has three parts:
+
+* Customer research & app redesign. Interviews with 12–15 customers (everyday users, freelancers and small businesses) and a review of the current app. A simpler home screen that shows what matters to each customer: balance, upcoming payments and one useful tip. A clearer menu structure, grouped the way customers think: spend, save, invest and business. A refresh, not a rebrand.
+* Design system. One design system in Figma and in code, with light and dark mode and WCAG 2.2 AA accessibility, that all product teams adopt. Includes components for cards, lists, charts and insight messages.
+* AI insights dashboard. A spending and saving view with short insights in plain language, such as "You usually run low 4 days before payday", each with a suggested action like setting up a savings pot. The same idea for business customers: cash flow, unpaid invoices and upcoming bills. Every insight shows the transactions behind it, customers turn insights on themselves, there is no investment advice, and customer data stays in Northbank's own cloud. Piloted with a small share of customers at the end of the project.
+
+Domain: Fintech
+Priority case (priority account + matches our offering): Y
+Start date: 1 February 2027
+Duration: 4 months (discovery 3 weeks, design and build in two-week sprints for 10 weeks, pilot and handover 3 weeks), with a likely second phase.
+Skills/Roles:
+App redesign & design system
+
+1. Lead product designer
+   * 7+ years in product or UX design. At least 3 of those years leading the design of a consumer mobile app.
+   * Has led customer research and turned it into a new information architecture.
+   * Has built or rebuilt a design system used by several product teams.
+2. Senior UX/UI designer
+   * 4+ years in UX/UI design.
+   * Has designed dashboards and data visualisation, and AI features such as insights or assistants.
+   * Fintech experience is a plus.
+
+AI dashboard build
+
+1. AI engineer
+   * 4+ years in data or AI engineering.
+   * Has built LLM features in production with Python, on top of data pipelines, with evaluation and guardrails.
+   * Privacy by design (GDPR) and financial-services experience is a plus.
+2. Frontend developer
+   * 4+ years in frontend development with React and TypeScript.
+   * Has built charts and dashboards on top of a design system.
+
+Allocation needed: All 4 roles 100%
+Language: English (mandatory)
+Team: New
+Location: Hybrid, London office 2 days a week, the rest remote

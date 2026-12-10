@@ -1,0 +1,38 @@
+Title: Staffing ticket
+Client: NRI
+Project: Nordic Research Institute (NRI) wants to make its research infrastructure easier for companies to find, understand and book. NRI runs more than 100 pilot plants, test labs and research facilities, from battery and bioeconomy pilot lines to 5G test networks. Today companies find them through personal contacts and scattered web pages, and every enquiry goes by email to individual researchers. Response times are long, and NRI loses interest from smaller companies that don't know whom to ask. The goal is one digital front door for NRI's facilities, with an MVP live for selected facilities within the year. The work has three parts:
+
+* Customer research & service design. Interviews with 15–20 companies (start-ups, SMEs and large industrial customers) and with NRI researchers and sales. Map today's enquiry-to-contract journey, find where interest is lost, and design the future service: how companies find a facility, ask for a quote, book time and get support. Outputs are a service blueprint, the target journey and a prioritised backlog, agreed with NRI management in facilitated workshops.
+* Facility portal MVP. A web service with a searchable catalogue of facilities (what each one can do, capacity, example projects, contact person), an enquiry and quote-request flow that routes to the right team, and a view for NRI staff to handle requests. Integrates with NRI's CRM. Built in two-week sprints with user testing, and accessible to WCAG 2.1 AA.
+* AI facility finder. Companies describe their need in their own words ("we need to test a new battery cell at pilot scale") and get the most relevant facilities and experts, with a short explanation of why. Uses NRI's existing facility descriptions and project references. Includes clear limits: the assistant suggests, a NRI expert confirms.
+
+Domain: Public sector & research
+Priority case (priority account + matches our offering): Y
+Start date: March 2027
+Duration: 9 months (discovery 2 months, MVP build 6 months, pilot and handover 1 month), with an option for a second phase.
+Skills/Roles:
+Customer research & service design
+
+1. Lead service designer
+   * 7+ years in service design or design strategy. At least 4 of those years in B2B, research or public-sector services.
+   * Has led customer research and turned it into a service blueprint and a backlog the team can build from.
+   * Has facilitated workshops with management and experts.
+2. Senior UX/UI designer
+   * 4+ years designing complex web services or portals.
+   * Experience with search and catalogue experiences, design systems and accessibility (WCAG 2.1 AA).
+
+Portal & AI build
+
+1. Lead developer / tech lead
+   * 7+ years in web development, at least 3 as a tech lead.
+   * Has built customer-facing web services with integrations to CRM or other business systems.
+   * Cloud and security experience in the public or research sector is a plus.
+2. AI / data engineer
+   * 3+ years in data or AI engineering.
+   * Has built search or recommendation on top of text content, with LLMs and Python.
+   * Understands how to evaluate AI output and explain its results to users.
+
+Allocation needed: Designers 100% in discovery, then 60%. Developers 100% from month 3.
+Language: Finnish & English (English mandatory, Finnish needed for customer interviews and workshops)
+Team: New
+Location: Hybrid, mainly remote, with workshops and playbacks at NRI premises in Espoo

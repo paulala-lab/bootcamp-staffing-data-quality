@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { freshness, rank, roleFamily, score } from './match';
+import { freshness, matchGoal, rank, roleFamily, score, statusOf } from './match';
 import { parseRequest } from '../ticket/parseRequest';
 import { PEOPLE } from './people';
 import { SAMPLE_REQUEST } from '../request/sample';
-import type { Person, RoleNeed } from '../../shared/types';
+import type { RoleNeed } from '../../shared/types';
+import type { TalentProfile } from './profile';
+import { categorize } from './skills';
 import { roleNeed } from '../../shared/ticket';
 
 /** The sample ticket's only role, with every question answered with its first option. */
@@ -16,7 +18,7 @@ function sampleTicket(): RoleNeed {
   return roleNeed(ticket, 0);
 }
 
-const person = (name: string): Person => {
+const person = (name: string): TalentProfile => {
   const p = PEOPLE.find((x) => x.name === name);
   if (!p) throw new Error(`No person ${name}`);
   return p;
@@ -35,7 +37,7 @@ describe('score', () => {
 
   it('explains direct, transferable and growth matches', () => {
     const { reasons } = score(person('Mira Kowalski'), sampleTicket());
-    expect(reasons).toContainEqual({ kind: 'ok', text: 'Instrument cluster' });
+    expect(reasons).toContainEqual({ kind: 'ok', text: 'Instrument cluster (expert)' });
     expect(reasons).toContainEqual({ kind: 'tr', text: 'Automotive HMI transfers to Navigation' });
     expect(reasons).toContainEqual({ kind: 'gr', text: 'Wants to grow in Navigation' });
   });
@@ -106,6 +108,74 @@ describe('role type', () => {
   });
 });
 
+describe('growth and goals', () => {
+  /** A fictional service design role in energy. */
+  const serviceDesigner = (): RoleNeed => ({
+    ...sampleTicket(),
+    role: 'Service Designer',
+    sen: 'Mid',
+    domain: 'Energy',
+    lang: 'English',
+    must: ['Service design', 'User research'],
+    nice: ['Workshops'],
+  });
+
+  it('sees a growth opportunity when someone is new to a skill but keen on it', () => {
+    const lukas = score(person('Lukas Brandt'), serviceDesigner());
+    expect(lukas.fit).toBe('growth');
+    expect(lukas.skills.find((s) => s.skill === 'Service design')).toMatchObject({ level: 0, interest: 3, verdict: 'grow' });
+    expect(lukas.reasons).toContainEqual({ kind: 'gr', text: 'Wants to grow in Service design' });
+  });
+
+  it('puts the bench first for fit now, then the expert, and the keen learner first for growth', () => {
+    const need = serviceDesigner();
+    const names = (mode: 'fit' | 'growth') => rank(PEOPLE, need, mode).map((r) => r.person.name);
+    expect(names('fit').slice(0, 2)).toEqual(['Tomás Ribeiro', 'Jonas Lehtinen']);
+    expect(names('growth').indexOf('Lukas Brandt')).toBeLessThan(names('fit').indexOf('Lukas Brandt'));
+  });
+
+  it('only counts growth when it is switched on', () => {
+    const lukas = score(person('Lukas Brandt'), serviceDesigner());
+    expect(lukas.fitPct).toBeLessThan(lukas.pct);
+    expect(lukas.pct).toBeLessThan(lukas.growthPct);
+  });
+
+  it('highlights the personal goals this role helps with, and says why', () => {
+    const need = serviceDesigner();
+    const lukas = score(person('Lukas Brandt'), need);
+    expect(lukas.goals[0]).toMatchObject({ strength: 'strong', why: 'The role needs Service design.' });
+    expect(lukas.goals.filter((g) => g.strength !== 'none')).toHaveLength(4);
+    expect(matchGoal({ text: 'Mentor a junior designer', about: ['Mentoring'] }, need).strength).toBe('none');
+  });
+
+  it('lists past projects that share a skill or the domain', () => {
+    const lukas = score(person('Lukas Brandt'), serviceDesigner());
+    expect(lukas.relevantProjects.map((p) => p.name)).toEqual(['Field-service journey mapping']);
+  });
+});
+
+describe('bench and priority', () => {
+  it('says how long someone has been on the bench, or which project they are on until when', () => {
+    expect(statusOf(person('Felix Huber'))).toEqual({ kind: 'bench', text: 'On the bench · 5 wks' });
+    expect(statusOf(person('Mira Kowalski'))).toEqual({ kind: 'project', text: 'On Fleet app redesign until 3 Jan' });
+  });
+
+  it('puts people on the bench with matching skills first, then people who want to grow', () => {
+    const ranked = rank(PEOPLE, sampleTicket());
+    expect(ranked[0].person.name).toBe('Felix Huber');
+    expect(ranked[0].result.priority).toBe(0);
+    const priorities = ranked.map((r) => r.result.priority);
+    expect([...priorities].sort()).toEqual(priorities);
+    expect(ranked.filter((r) => r.result.priority === 1).map((r) => r.person.name)).toContain('Mira Kowalski');
+  });
+
+  it('does not count someone on the bench as a match without the skills', () => {
+    const daniel = score(person('Daniel Okafor'), sampleTicket());
+    expect(daniel.status.kind).toBe('bench');
+    expect(daniel.priority).toBe(2);
+  });
+});
+
 describe('freshness', () => {
   it('flags stale profiles', () => {
     expect(freshness(person('Felix Huber')).level).toBe('stale');
@@ -113,5 +183,14 @@ describe('freshness', () => {
     expect(freshness(person('Sara Lind')).level).toBe('neutral');
     expect(freshness(person('Mira Kowalski'))).toEqual({ level: 'fresh', label: 'Profile updated 1 mo ago' });
     expect(freshness(person('Felix Huber')).label).toBe('Profile 13 mo old');
+  });
+});
+
+describe('skill profile', () => {
+  it('gives everyone a fuller profile, sorted into categories', () => {
+    for (const p of PEOPLE) {
+      expect(p.skills.length).toBeGreaterThanOrEqual(10);
+      expect(categorize(p.skills).find((c) => c.category === 'Other')).toBeUndefined();
+    }
   });
 });
