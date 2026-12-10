@@ -7,6 +7,9 @@ import type { RoleNeed } from '../../shared/types';
 import type { TalentProfile } from './profile';
 import { categorize } from './skills';
 import { roleNeed } from '../../shared/ticket';
+import { findLearners } from '../published/learners';
+import NORTHBANK from '../../../docs/mock-requests/northbank-staffing-ticket.txt?raw';
+import NRI from '../../../docs/mock-requests/nri-staffing-ticket.txt?raw';
 
 /** The sample ticket's only role, with every question answered with its first option. */
 function sampleTicket(): RoleNeed {
@@ -103,7 +106,9 @@ describe('role type', () => {
   });
 
   it('keeps engineers off the shortlist for a design role', () => {
-    const top3 = rank(PEOPLE, sampleTicket()).slice(0, 3).map((r) => r.person.title);
+    const top3 = rank(PEOPLE, sampleTicket())
+      .slice(0, 3)
+      .map((r) => r.person.title);
     expect(top3.every((t) => roleFamily(t) === 'design')).toBe(true);
   });
 });
@@ -123,7 +128,11 @@ describe('growth and goals', () => {
   it('sees a growth opportunity when someone is new to a skill but keen on it', () => {
     const lukas = score(person('Lukas Brandt'), serviceDesigner());
     expect(lukas.fit).toBe('growth');
-    expect(lukas.skills.find((s) => s.skill === 'Service design')).toMatchObject({ level: 0, interest: 3, verdict: 'grow' });
+    expect(lukas.skills.find((s) => s.skill === 'Service design')).toMatchObject({
+      level: 0,
+      interest: 3,
+      verdict: 'grow',
+    });
     expect(lukas.reasons).toContainEqual({ kind: 'gr', text: 'Wants to grow in Service design' });
   });
 
@@ -191,6 +200,17 @@ describe('skill profile', () => {
     for (const p of PEOPLE) {
       expect(p.skills.length).toBeGreaterThanOrEqual(10);
       expect(categorize(p.skills).find((c) => c.category === 'Other')).toBeUndefined();
+    }
+  });
+});
+
+describe('learning opportunity', () => {
+  // Multi-role tickets put most people on a shortlist; the published page still needs colleagues to offer.
+  it('leaves colleagues who want to learn this work off the shortlists of every mock request', () => {
+    for (const text of [SAMPLE_REQUEST, NORTHBANK, NRI]) {
+      const { ticket } = parseRequest(text);
+      const shortlists = ticket.roles.map((_, i) => rank(PEOPLE, roleNeed(ticket, i)).slice(0, 3));
+      expect(findLearners(ticket, PEOPLE, shortlists).length).toBeGreaterThanOrEqual(2);
     }
   });
 });
