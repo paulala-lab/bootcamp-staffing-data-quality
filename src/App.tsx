@@ -9,6 +9,7 @@ import RequestStep from './features/request/RequestStep';
 import RequestChecklist from './features/request/RequestChecklist';
 import NextSteps from './features/request/NextSteps';
 import TicketStep from './features/ticket/TicketStep';
+import TicketHeader from './features/ticket/TicketHeader';
 import PublishedStep from './features/published/PublishedStep';
 import TalentPanel from './features/talent/TalentPanel';
 
@@ -68,10 +69,7 @@ export default function App() {
           sub: "Paste the request the way you'd write it, or upload a brief. The assistant turns it into a complete ticket and asks about anything that's unclear.",
         }
       : step === 2
-        ? {
-            title: (ticket && ticketTitle(ticket)) || 'New ticket',
-            sub: 'Drafted by the assistant from your request. Check the fields, answer the questions, then publish to the staffing board.',
-          }
+        ? { title: 'New ticket', sub: '' } // with a ticket, TicketHeader replaces this
         : {
             title: 'Ticket published',
             sub: "It's on the staffing board, and the shortlist went to staffing for a decision. You'll get a message when someone is confirmed.",

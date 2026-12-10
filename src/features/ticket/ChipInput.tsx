@@ -7,9 +7,11 @@ interface Props {
   noun: string;
   highlight?: boolean;
   labelId?: string;
+  /** id of the add field, so other parts of the form can move focus to it. */
+  inputId?: string;
 }
 
-export default function ChipInput({ items, onChange, noun, highlight, labelId }: Props) {
+export default function ChipInput({ items, onChange, noun, highlight, labelId, inputId }: Props) {
   const [draft, setDraft] = useState('');
 
   const add = () => {
@@ -30,6 +32,7 @@ export default function ChipInput({ items, onChange, noun, highlight, labelId }:
         </span>
       ))}
       <input
+        id={inputId}
         aria-label={`Add ${noun}`}
         placeholder="Add skill, press Enter"
         value={draft}

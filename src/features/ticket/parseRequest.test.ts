@@ -28,13 +28,20 @@ describe('parseRequest', () => {
     expect(ticket.dur).toBe('');
   });
 
+  it('offers European dates and percent-only allocation', () => {
+    const { questions } = parseRequest(SAMPLE_REQUEST);
+    const options = (id: string) => questions.find((q) => q.id === id)?.options;
+    expect(options('start')).toEqual(['21.12.2026', '04.01.2027', '15.01.2027']);
+    expect(options('alloc')).toEqual(['60%', '80%']);
+  });
+
   it('reads clear values directly without asking', () => {
     const { ticket, questions } = parseRequest(
       'Lead engineer in Berlin, start ASAP, 80%, 6 months. Figma is a plus. Priority case, contract signed.',
     );
     expect(ticket.roles[0].role).toBe('Software Engineer');
     expect(ticket.roles[0].sen).toBe('Lead');
-    expect(ticket.start).toBe('21 Dec 2026');
+    expect(ticket.start).toBe('21.12.2026');
     expect(ticket.alloc).toBe('80%');
     expect(ticket.dur).toBe('6 months');
     expect(ticket.loc).toBe('Berlin');
