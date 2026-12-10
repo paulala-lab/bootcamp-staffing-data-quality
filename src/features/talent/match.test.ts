@@ -5,6 +5,7 @@ import { PEOPLE } from './people';
 import { SAMPLE_REQUEST } from '../request/sample';
 import type { RoleNeed } from '../../shared/types';
 import type { TalentProfile } from './profile';
+import { categorize } from './skills';
 import { roleNeed } from '../../shared/ticket';
 
 /** The sample ticket's only role, with every question answered with its first option. */
@@ -182,5 +183,14 @@ describe('freshness', () => {
     expect(freshness(person('Sara Lind')).level).toBe('neutral');
     expect(freshness(person('Mira Kowalski'))).toEqual({ level: 'fresh', label: 'Profile updated 1 mo ago' });
     expect(freshness(person('Felix Huber')).label).toBe('Profile 13 mo old');
+  });
+});
+
+describe('skill profile', () => {
+  it('gives everyone a fuller profile, sorted into categories', () => {
+    for (const p of PEOPLE) {
+      expect(p.skills.length).toBeGreaterThanOrEqual(10);
+      expect(categorize(p.skills).find((c) => c.category === 'Other')).toBeUndefined();
+    }
   });
 });
