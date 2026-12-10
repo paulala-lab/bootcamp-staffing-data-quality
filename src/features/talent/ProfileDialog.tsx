@@ -1,10 +1,9 @@
 import { useEffect, useRef } from 'react';
-import { freshness, pctFor, type RankMode, type RankedPerson } from './match';
+import { freshness, type RankedPerson } from './match';
 import { LEVEL_LABEL, type Level, type SkillRow } from './profile';
 
 interface Props {
   entry: RankedPerson;
-  mode: RankMode;
   asked: boolean;
   onNudge: () => void;
   onClose: () => void;
@@ -32,11 +31,18 @@ function Dots({ value, kind, label }: { value: number; kind: 'skill' | 'interest
 }
 
 /** The person's full profile for one role, as a modal dialog. */
-export default function ProfileDialog({ entry, mode, asked, onNudge, onClose }: Props) {
+export default function ProfileDialog({ entry, asked, onNudge, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const { person: p, result: r } = entry;
   const f = freshness(p);
-  const pct = pctFor(r, mode);
+  const forRole = new Set(r.skills.map((s) => s.skill));
+  // Everything they can do, strongest first; skills this role needs first within a level.
+  const allSkills = [...p.skills].sort(
+    (a, b) => (p.level[b] ?? 2) - (p.level[a] ?? 2) || Number(forRole.has(b)) - Number(forRole.has(a)),
+  );
+  const wantsToLearn = [
+    ...new Set([...p.growthGoals, ...Object.keys(p.interest).filter((k) => p.interest[k] === 3)]),
+  ].filter((k) => !p.skills.includes(k) && !p.languages.includes(k));
   const growthSkills = r.skills.filter((s) => s.verdict === 'grow').map((s) => s.skill);
   const goals = [...r.goals];
   const goalsHit = goals.filter((g) => g.strength !== 'none').length;
@@ -72,11 +78,11 @@ export default function ProfileDialog({ entry, mode, asked, onNudge, onClose }: 
         </header>
 
         <div className="meta">
-          <span className="big">{pct}%</span>
           <span className={`pill fit-${r.fit}`}>
             {r.fit === 'ready' ? 'Ready now' : r.fit === 'growth' ? 'Growth opportunity' : 'Partial fit'}
           </span>
-          <span className="pill">{r.availability}</span>
+          <span className={`pill status-pill ${r.status.kind}`}>{r.status.text}</span>
+          {r.status.kind === 'project' && <span className="pill">{r.availability}</span>}
           <span className="pill">{p.capacity}% capacity</span>
         </div>
 
@@ -88,6 +94,39 @@ export default function ProfileDialog({ entry, mode, asked, onNudge, onClose }: 
             senior on the team.
           </p>
         )}
+
+        <section>
+          <h3>
+            All skills <small>{allSkills.length} skills · highlighted ones this role needs</small>
+          </h3>
+          <ul className="all-skills">
+            {allSkills.map((k) => {
+              const lv = p.level[k] ?? 2;
+              return (
+                <li key={k} className={`pill${forRole.has(k) ? ' for-role' : ''}`}>
+                  {k} <small>· {LEVEL_LABEL[lv]}</small>
+                </li>
+              );
+            })}
+            {p.languages.map((k) => (
+              <li key={k} className={`pill lang${forRole.has(k) ? ' for-role' : ''}`}>
+                {k}
+              </li>
+            ))}
+          </ul>
+          {wantsToLearn.length > 0 && (
+            <>
+              <h4 className="learn-h">Wants to learn</h4>
+              <ul className="all-skills">
+                {wantsToLearn.map((k) => (
+                  <li key={k} className={`pill sk-grow${forRole.has(k) ? ' for-role' : ''}`}>
+                    ↑ {k}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
 
         {r.skills.length > 0 && (
           <section>
@@ -128,7 +167,8 @@ export default function ProfileDialog({ entry, mode, asked, onNudge, onClose }: 
 
         <section>
           <h3>
-            Personal goals <small>{goalsHit ? `${goalsHit} of ${goals.length} fit this role` : 'none fit this role'}</small>
+            Personal goals{' '}
+            <small>{goalsHit ? `${goalsHit} of ${goals.length} fit this role` : 'none fit this role'}</small>
           </h3>
           <ul className="goals">
             {goals.map((g) => (
@@ -137,7 +177,9 @@ export default function ProfileDialog({ entry, mode, asked, onNudge, onClose }: 
                   {g.goal.text}
                   {g.why && <p>{g.why}</p>}
                 </div>
-                <span className="pill">{g.strength === 'strong' ? 'Strong fit' : g.strength === 'fits' ? 'Fits' : 'Not in this role'}</span>
+                <span className="pill">
+                  {g.strength === 'strong' ? 'Strong fit' : g.strength === 'fits' ? 'Fits' : 'Not in this role'}
+                </span>
               </li>
             ))}
           </ul>

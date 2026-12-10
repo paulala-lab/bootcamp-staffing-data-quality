@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { freshness, matchGoal, rank, roleFamily, score } from './match';
+import { freshness, matchGoal, rank, roleFamily, score, statusOf } from './match';
 import { parseRequest } from '../ticket/parseRequest';
 import { PEOPLE } from './people';
 import { SAMPLE_REQUEST } from '../request/sample';
@@ -126,10 +126,10 @@ describe('growth and goals', () => {
     expect(lukas.reasons).toContainEqual({ kind: 'gr', text: 'Wants to grow in Service design' });
   });
 
-  it('puts the expert first for fit now, and the keen learner first for growth', () => {
+  it('puts the bench first for fit now, then the expert, and the keen learner first for growth', () => {
     const need = serviceDesigner();
     const names = (mode: 'fit' | 'growth') => rank(PEOPLE, need, mode).map((r) => r.person.name);
-    expect(names('fit')[0]).toBe('Jonas Lehtinen');
+    expect(names('fit').slice(0, 2)).toEqual(['Tomás Ribeiro', 'Jonas Lehtinen']);
     expect(names('growth').indexOf('Lukas Brandt')).toBeLessThan(names('fit').indexOf('Lukas Brandt'));
   });
 
@@ -150,6 +150,28 @@ describe('growth and goals', () => {
   it('lists past projects that share a skill or the domain', () => {
     const lukas = score(person('Lukas Brandt'), serviceDesigner());
     expect(lukas.relevantProjects.map((p) => p.name)).toEqual(['Field-service journey mapping']);
+  });
+});
+
+describe('bench and priority', () => {
+  it('says how long someone has been on the bench, or which project they are on until when', () => {
+    expect(statusOf(person('Felix Huber'))).toEqual({ kind: 'bench', text: 'On the bench · 5 wks' });
+    expect(statusOf(person('Mira Kowalski'))).toEqual({ kind: 'project', text: 'On Fleet app redesign until 3 Jan' });
+  });
+
+  it('puts people on the bench with matching skills first, then people who want to grow', () => {
+    const ranked = rank(PEOPLE, sampleTicket());
+    expect(ranked[0].person.name).toBe('Felix Huber');
+    expect(ranked[0].result.priority).toBe(0);
+    const priorities = ranked.map((r) => r.result.priority);
+    expect([...priorities].sort()).toEqual(priorities);
+    expect(ranked.filter((r) => r.result.priority === 1).map((r) => r.person.name)).toContain('Mira Kowalski');
+  });
+
+  it('does not count someone on the bench as a match without the skills', () => {
+    const daniel = score(person('Daniel Okafor'), sampleTicket());
+    expect(daniel.status.kind).toBe('bench');
+    expect(daniel.priority).toBe(2);
   });
 });
 

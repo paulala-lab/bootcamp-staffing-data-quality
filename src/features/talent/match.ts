@@ -1,6 +1,6 @@
 import type { Freshness, Person, Reason, RoleNeed } from '../../shared/types';
 import { DAY_MS, TODAY, formatDayMonth, parseTicketDate } from '../../shared/dates';
-import type { Goal, GoalMatch, Level, SkillRow, TalentMatch, TalentProfile } from './profile';
+import type { Goal, GoalMatch, Level, Priority, SkillRow, Status, TalentMatch, TalentProfile } from './profile';
 
 /** Needed skill → skills that transfer to it. */
 export const TRANSFERS: Record<string, string[]> = {
@@ -186,6 +186,11 @@ export function score(person: TalentProfile, ticket: RoleNeed): TalentMatch {
   const mustTotal = ticket.must.length;
   const fit = mustTotal && mustCovered === mustTotal ? 'ready' : mustGrowth ? 'growth' : 'partial';
 
+  const status = statusOf(person);
+  // Matching skills means at least half the must-haves, and the right kind of work.
+  const skilled = !offRole && mustTotal > 0 && mustCovered * 2 >= mustTotal;
+  const priority: Priority = status.kind === 'bench' && skilled ? 0 : mustGrowth && !offRole ? 1 : 2;
+
   const relevant = new Set([...ticket.must, ...ticket.nice]);
   const relevantProjects = person.projects
     .filter((p) => p.skills.some((s) => relevant.has(s)) || (ticket.domain && p.domain === ticket.domain))
@@ -203,7 +208,21 @@ export function score(person: TalentProfile, ticket: RoleNeed): TalentMatch {
     skills,
     goals,
     relevantProjects,
+    status,
+    priority,
   };
+}
+
+/** Whole weeks between two dates, at least 1. */
+const weeksBetween = (from: Date, to: Date) => Math.max(1, Math.round((to.getTime() - from.getTime()) / (7 * DAY_MS)));
+
+/** On the bench (and for how long), or on which project until when. */
+export function statusOf(person: TalentProfile): Status {
+  if (person.current) {
+    return { kind: 'project', text: `On ${person.current.project} until ${formatDayMonth(person.current.until)}` };
+  }
+  const since = person.benchSince ?? TODAY;
+  return { kind: 'bench', text: `On the bench · ${weeksBetween(since, TODAY)} wks` };
 }
 
 /** The score a ranking mode sorts by. */
@@ -223,11 +242,28 @@ export interface RankedPerson {
   result: TalentMatch;
 }
 
-/** Everyone, best match first, for one open role. `mode` decides how much growth counts. */
+/**
+ * Which group someone is sorted into for a ranking mode.
+ * Balanced: bench with matching skills, then people who want to grow, then the rest.
+ * Fit now: bench with matching skills, then everyone else by skill. Growth: people who want to grow first.
+ */
+export function groupFor(r: TalentMatch, mode: RankMode): Priority {
+  if (mode === 'fit') return r.priority === 0 ? 0 : 2;
+  if (mode === 'growth') return r.priority === 1 ? 0 : r.priority === 0 ? 1 : 2;
+  return r.priority;
+}
+
+/** Everyone, in priority groups, best match first within a group, for one open role. */
 export function rank(people: TalentProfile[], ticket: RoleNeed, mode: RankMode = 'balanced'): RankedPerson[] {
   return people
     .map((person) => ({ person, result: score(person, ticket) }))
-    .sort((a, b) => pctFor(b.result, mode) - pctFor(a.result, mode));
+    .sort(
+      (a, b) =>
+        groupFor(a.result, mode) - groupFor(b.result, mode) ||
+        pctFor(b.result, mode) - pctFor(a.result, mode) ||
+        // Same group and score: whoever is on the bench first.
+        Number(b.result.status.kind === 'bench') - Number(a.result.status.kind === 'bench'),
+    );
 }
 
 export { TODAY };

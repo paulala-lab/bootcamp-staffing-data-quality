@@ -35,7 +35,24 @@ export interface TalentProfile extends Person {
   interest: Record<string, Level>;
   goals: Goal[];
   projects: Project[];
+  /** The project they are on now. Missing means they are on the bench. */
+  current?: { project: string; until: Date };
+  /** When they last came off a project. Only for people on the bench. */
+  benchSince?: Date;
 }
+
+/** Where someone is now: free on the bench, or on a project until a date. */
+export interface Status {
+  kind: 'bench' | 'project';
+  /** Short text for the card, e.g. "On the bench · 5 wks" or "On Supplier portal until 17 Jan". */
+  text: string;
+}
+
+/**
+ * Who staffing should look at first:
+ * 0 = on the bench with matching skills, 1 = wants to grow in what the role needs, 2 = everyone else.
+ */
+export type Priority = 0 | 1 | 2;
 
 export type Fit = 'ready' | 'growth' | 'partial';
 
@@ -67,4 +84,7 @@ export interface TalentMatch extends MatchResult {
   goals: GoalMatch[];
   /** Projects that share a skill or the domain with the role, most recent first. */
   relevantProjects: Project[];
+  status: Status;
+  /** Bench with matching skills first, then people who want to grow. */
+  priority: Priority;
 }
