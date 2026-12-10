@@ -81,6 +81,28 @@ describe('checklist', () => {
   });
 });
 
+describe('checklist and ticket agree', () => {
+  const status = (text: string, id: string) => checklist(text).find((c) => c.id === id)?.status;
+
+  it('marks a field unclear when the ticket step will ask about it, even in the template', () => {
+    const ticket =
+      'Client: Acme\nStart date: March 2027\nAllocation needed: Designers 100%, then 60%\nDuration: 6 months';
+    expect(status(ticket, 'start')).toBe('unclear');
+    expect(status(ticket, 'alloc')).toBe('unclear');
+    expect(status(ticket, 'dur')).toBe('found');
+  });
+
+  it('marks roles unclear when one of them has no seniority', () => {
+    const ticket = 'Client: Acme\nSkills/Roles:\n1. Senior UX designer\n2. Mobile developer\n   * Builds the app in React Native.';
+    expect(status(ticket, 'roles')).toBe('unclear');
+    expect(checklist(ticket).find((c) => c.id === 'roles')?.detail).toBe('Seniority not given for Mobile Developer');
+  });
+
+  it('keeps a template field found when the ticket step settles it', () => {
+    expect(status('Client: Acme\nStart date: 1 February 2027\nAllocation needed: 100%', 'start')).toBe('found');
+  });
+});
+
 describe('PDF text helpers', () => {
   it('tidies spacing from extracted text', () => {
     expect(cleanPdfText('  Senior   UX \n\n\n\n Munich  ')).toBe('Senior UX\n\nMunich');

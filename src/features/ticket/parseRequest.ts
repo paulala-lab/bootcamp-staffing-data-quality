@@ -101,7 +101,8 @@ export function parseRequest(text: string): ParseResult {
   ticket.project = labels.project ?? raw.filter((x) => PROJECT.test(x)).join(' ');
   const teamSentence = raw.find((x) => TEAM.test(x));
   ticket.team = labels.team ?? (teamSentence ? teamSentence.replace(TEAM_PREFIX, '').replace(/\.$/, '') : '');
-  const contact = text.match(/contact(?: person)?\s*:?\s*([A-Z][^.\n]*)/i);
+  // "Contact: Nora Field", not "personal contacts" or "contact person)" in a sentence.
+  const contact = text.match(/\b[Cc]ontact(?: [Pp]erson)?\b\s*:?\s*([A-Z][^.\n]*)/);
   ticket.contact = labels.contact ?? (contact ? contact[1].trim() : '');
   ticket.domain = labels.domain ?? (/automotive|oem|car\b/.test(s) ? 'Automotive' : '');
   ticket.client = labels.client ?? (/confidential|oem/.test(s) ? 'Automotive OEM (confidential)' : '');

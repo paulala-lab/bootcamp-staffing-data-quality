@@ -56,7 +56,7 @@
 .request-actions { margin-top: 18px; }
 
 /* "What staffing needs" panel */
-.checklist { position: sticky; top: 16px; align-self: start; background: var(--side); border: 1px solid var(--dbark-edge); border-radius: 6px; padding: 20px; }
+.checklist { position: sticky; top: var(--below-bar, 16px); align-self: start; background: var(--side); border: 1px solid var(--dbark-edge); border-radius: 6px; padding: 20px; }
 .checklist h2 { font-size: 1.5rem; }
 .checklist .sub { color: var(--mute); font-size: 14px; margin: 4px 0 12px; }
 .check-bar { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; margin-bottom: 12px; }

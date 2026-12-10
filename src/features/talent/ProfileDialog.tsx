@@ -8,6 +8,8 @@ interface Props {
   asked: boolean;
   onNudge: () => void;
   onClose: () => void;
+  /** Opened from the published page's learning opportunities: the skill this person wants to learn here. */
+  learning?: string;
 }
 
 const VERDICT: Record<SkillRow['verdict'], string> = {
@@ -35,9 +37,10 @@ function Dots({ value, kind, label }: { value: number; kind: 'skill' | 'interest
 const STRONGEST_SHOWN = 8;
 
 /** The person's full profile for one role, as a modal dialog, grouped: this role, skills, goals, experience. */
-export default function ProfileDialog({ entry, asked, onNudge, onClose }: Props) {
+export default function ProfileDialog({ entry, asked, onNudge, onClose, learning }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const [allStrong, setAllStrong] = useState(false);
+  const [stuck, setStuck] = useState(false);
   const { person: p, result: r } = entry;
   const f = freshness(p);
   const lvl = (k: string) => p.level[k] ?? 2;
@@ -71,6 +74,8 @@ export default function ProfileDialog({ entry, asked, onNudge, onClose }: Props)
     <dialog
       ref={ref}
       className="profile"
+      // A line under the sticky header once the profile has scrolled under it.
+      onScroll={(e) => setStuck(e.currentTarget.scrollTop > 0)}
       aria-labelledby="profile-name"
       onClose={onClose}
       onClick={(e) => {
@@ -79,7 +84,7 @@ export default function ProfileDialog({ entry, asked, onNudge, onClose }: Props)
       }}
     >
       <div className="profile-in">
-        <header className="profile-head">
+        <header className={`profile-head${stuck ? ' stuck' : ''}`}>
           <div>
             <p className={`status ${r.status.kind}`}>
               {r.status.text}
@@ -95,6 +100,12 @@ export default function ProfileDialog({ entry, asked, onNudge, onClose }: Props)
           </button>
         </header>
         <p className="bio">{p.bio}</p>
+        {learning && (
+          <p className="callout learn-callout">
+            <b>↑ Learning opportunity:</b> wants to learn {learning}, and this project needs it. A good way in, best
+            paired with someone senior on the team.
+          </p>
+        )}
 
         <section className="panel">
           <h3 className="panel-h">
@@ -104,7 +115,7 @@ export default function ProfileDialog({ entry, asked, onNudge, onClose }: Props)
             </span>
           </h3>
           <div className="panel-b">
-            {growthSkills.length > 0 && (
+            {growthSkills.length > 0 && !learning && (
               <p className="callout">
                 New to {growthSkills.join(' and ')} but keen to build it. A good chance to learn: best paired with
                 someone senior on the team.
@@ -173,7 +184,7 @@ export default function ProfileDialog({ entry, asked, onNudge, onClose }: Props)
               {p.skills.length} skills in {categories.length} categories · green ones this role needs
             </small>
           </h3>
-          <div className="panel-b">
+          <div className="panel-b skills-b">
             <div className="strongest">
               <h4 className="sub-h">Strongest skills</h4>
               <ul className="all-skills">{(allStrong ? strongest : strongest.slice(0, STRONGEST_SHOWN)).map(pill)}</ul>
@@ -208,7 +219,7 @@ export default function ProfileDialog({ entry, asked, onNudge, onClose }: Props)
                 <div className="cat-g">
                   <ul className="all-skills">
                     {wantsToLearn.map((k) => (
-                      <li key={k} className={`pill sk-grow${forRole.has(k) ? ' for-role' : ''}`}>
+                      <li key={k} className={`pill sk-grow${forRole.has(k) ? ' for-role' : ''}${k === learning ? ' learn-hit' : ''}`}>
                         ↑ {k}
                       </li>
                     ))}
@@ -257,14 +268,16 @@ export default function ProfileDialog({ entry, asked, onNudge, onClose }: Props)
           </div>
         </section>
 
-        <footer className="meta">
-          <span className={`pill ${f.level === 'neutral' ? '' : f.level}`}>{f.label}</span>
+        <footer className="profile-foot">
+          <div className="meta">
+            <span className={`pill ${f.level === 'neutral' ? '' : f.level}`}>{f.label}</span>
+            {p.alsoProposedFor && <span className="pill busy">Also proposed for {p.alsoProposedFor}</span>}
+          </div>
           {f.level === 'stale' && (
-            <button className="nudge" disabled={asked} onClick={onNudge}>
-              {asked ? 'Update requested' : 'Ask to update'}
+            <button className="ask-update" disabled={asked} onClick={onNudge}>
+              {asked ? '✓ Update requested' : `Ask ${p.name.split(' ')[0]} to update`}
             </button>
           )}
-          {p.alsoProposedFor && <span className="pill busy">Also proposed for {p.alsoProposedFor}</span>}
         </footer>
       </div>
     </dialog>

@@ -1,3 +1,4 @@
+import type { ParseResult } from '../../shared/types';
 import { parseRequest } from '../ticket/parseRequest';
 
 /** found = the request says it, unclear = it says something vague, missing = it says nothing. */
@@ -44,12 +45,31 @@ const SENIORITY = /\b(junior|mid|senior|lead|principal|expert)\b/i;
 export function checklist(text: string): CheckItem[] {
   if (!text.trim()) return IDS.map((id) => ({ id, label: FIELDS[id].label, status: 'missing', detail: '' }));
   const fields = templateFields(text);
-  const fallback = fromFreeText(text);
+  const parsed = parseRequest(text);
+  const fallback = fromFreeText(text, parsed);
+  const asked = new Set(parsed.questions.map((q) => q.id));
   return IDS.map((id) => {
     const value = fields.get(id);
-    return { id, label: FIELDS[id].label, ...(value === undefined ? fallback[id] : fromTemplate(id, value)) };
+    const result = value === undefined ? fallback[id] : fromTemplate(id, value);
+    // The ticket step asks about this field, so it isn't settled yet, even when the template fills it in.
+    const ask = ASKED[id];
+    if (ask && asked.has(ask[0]) && result.status === 'found') return { id, label: FIELDS[id].label, ...unclear(ask[1]) };
+    // A role the ticket step can't give a seniority to is unclear, as on the ticket.
+    const noSeniority = id === 'roles' ? parsed.ticket.roles.filter((r) => r.role && !r.sen).map((r) => r.role) : [];
+    if (noSeniority.length && result.status === 'found') {
+      return { id, label: FIELDS[id].label, ...unclear(short(`Seniority not given for ${noSeniority.join(', ')}`)) };
+    }
+    return { id, label: FIELDS[id].label, ...result };
   });
 }
+
+/** Ticket-step questions that mean a field is still unclear, with the reason the checklist shows. */
+const ASKED: Partial<Record<CheckId, [string, string]>> = {
+  start: ['start', 'Exact date to confirm'],
+  alloc: ['alloc', 'Not one clear figure'],
+  dur: ['dur', 'Not decided yet'],
+  loc: ['remote', 'On-site days unclear'],
+};
 
 type Result = Pick<CheckItem, 'status' | 'detail'>;
 const found = (detail: string): Result => ({ status: 'found', detail });
@@ -98,9 +118,8 @@ function fromTemplate(id: CheckId, value: string): Result {
 }
 
 /** The checklist for a request written as free text, using the ticket parser. */
-function fromFreeText(text: string): Record<CheckId, Result> {
+function fromFreeText(text: string, { ticket: t, questions }: ParseResult): Record<CheckId, Result> {
   const s = text.toLowerCase();
-  const { ticket: t, questions } = parseRequest(text);
   const asked = (id: string) => questions.some((q) => q.id === id);
   const role = t.roles[0];
   const or = (value: string, vague = ''): Result => (value ? found(value) : vague ? unclear(vague) : missing);

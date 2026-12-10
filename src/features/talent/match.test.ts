@@ -7,6 +7,9 @@ import type { RoleNeed } from '../../shared/types';
 import type { TalentProfile } from './profile';
 import { categorize } from './skills';
 import { roleNeed } from '../../shared/ticket';
+import { findLearners } from '../published/learners';
+import NORTHBANK from '../../../docs/mock-requests/northbank-staffing-ticket.txt?raw';
+import NRI from '../../../docs/mock-requests/nri-staffing-ticket.txt?raw';
 
 /** The sample ticket's only role, with every question answered with its first option. */
 function sampleTicket(): RoleNeed {
@@ -191,6 +194,17 @@ describe('skill profile', () => {
     for (const p of PEOPLE) {
       expect(p.skills.length).toBeGreaterThanOrEqual(10);
       expect(categorize(p.skills).find((c) => c.category === 'Other')).toBeUndefined();
+    }
+  });
+});
+
+describe('learning opportunity', () => {
+  // Multi-role tickets put most people on a shortlist; the published page still needs colleagues to offer.
+  it('leaves colleagues who want to learn this work off the shortlists of every mock request', () => {
+    for (const text of [SAMPLE_REQUEST, NORTHBANK, NRI]) {
+      const { ticket } = parseRequest(text);
+      const shortlists = ticket.roles.map((_, i) => rank(PEOPLE, roleNeed(ticket, i)).slice(0, 3));
+      expect(findLearners(ticket, PEOPLE, shortlists).length).toBeGreaterThanOrEqual(2);
     }
   });
 });

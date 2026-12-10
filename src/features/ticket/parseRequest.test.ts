@@ -68,4 +68,12 @@ describe('parseRequest', () => {
     expect(ticket.lang).toBe('English and German');
     expect(ticket.roles[0].nice).not.toContain('German');
   });
+
+  it('reads a contact only from a contact line, not from "contacts" in a sentence', () => {
+    expect(parseRequest('Companies find them through personal contacts and scattered web pages.').ticket.contact).toBe(
+      '',
+    );
+    expect(parseRequest('A catalogue (capacity, contact person), and a quote flow.').ticket.contact).toBe('');
+    expect(parseRequest('Senior UX designer. Contact person: Nora Field.').ticket.contact).toBe('Nora Field');
+  });
 });

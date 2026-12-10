@@ -132,6 +132,7 @@ export default function App() {
             <TalentPanel
               step={step}
               ranked={rankings[shown] || []}
+              rankings={rankings}
               roles={ticket ? ticket.roles.map(roleLabel) : []}
               active={shown}
               onPick={setActiveRole}

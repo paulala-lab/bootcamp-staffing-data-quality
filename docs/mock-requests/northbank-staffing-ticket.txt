@@ -7,8 +7,7 @@ Project: Northbank wants to make its app simpler and help customers understand t
 * AI insights dashboard. A spending and saving view with short insights in plain language, such as "You usually run low 4 days before payday", each with a suggested action like setting up a savings pot. The same idea for business customers: cash flow, unpaid invoices and upcoming bills. Every insight shows the transactions behind it, customers turn insights on themselves, there is no investment advice, and customer data stays in Northbank's own cloud. Piloted with a small share of customers at the end of the project.
 
 Domain: Fintech
-Priority case (priority account + matches our offering): Y
-Start date: 1 February 2027
+Start date: February 2027
 Duration: 4 months (discovery 3 weeks, design and build in two-week sprints for 10 weeks, pilot and handover 3 weeks), with a likely second phase.
 Skills/Roles:
 App redesign & design system
@@ -32,7 +31,7 @@ AI dashboard build
    * 4+ years in frontend development with React and TypeScript.
    * Has built charts and dashboards on top of a design system.
 
-Allocation needed: All 4 roles 100%
+Allocation needed: Designers 100% in discovery, then 80%. Developers 100%.
 Language: English (mandatory)
 Team: New
 Location: Hybrid, London office 2 days a week, the rest remote

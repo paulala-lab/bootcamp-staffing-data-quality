@@ -1,0 +1,21 @@
+Title: Staffing ticket
+Client: Automotive OEM (confidential)
+Project: A fictional carmaker is redesigning the navigation and instrument cluster experience for its next EV platform. Futurice works in tandem with the client's own engineering team. The work has two parts:
+
+* Navigation redesign. Route planning with charging stops, and clear guidance on the centre screen.
+* Instrument cluster. What the driver sees behind the wheel, built on a shared design system.
+
+Domain: Automotive
+Start date: ASAP, or mid January at the latest
+Duration: TBD, probably longer
+Skills/Roles:
+
+1. Senior UX designer
+   * Design system experience is a must.
+   * Has designed navigation or in-car interfaces.
+
+Allocation needed: 3-4 days a week
+Language: English; German would be nice
+Team: Lena Hartmann (design director) and Omar Reyes (tech architect)
+Location: Munich office, some remote is fine I guess
+Contact: Nora Field

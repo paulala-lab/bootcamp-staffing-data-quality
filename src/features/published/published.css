@@ -30,12 +30,20 @@
 @keyframes pub-pulse { 50% { opacity: 0.25; } }
 
 /* Shortlist */
-.pub-role { margin: 20px 0 8px; }
-.pub-rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-.pub-rows li { display: grid; grid-template-columns: minmax(0, 1fr) 56px; gap: 6px 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+/* AI shortlist: one block per role, so each role's three people read as a group. */
+.pub-groups { display: grid; gap: 20px; margin-top: 24px; }
+.pub-group { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.pub-group-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; background: var(--panel); padding: 12px 20px; border-bottom: 1px solid var(--line); }
+.pub-role { margin: 0; font-size: 1.0625rem; }
+.pub-count { color: var(--mute); font-size: 13px; white-space: nowrap; }
+.pub-rows { list-style: none; margin: 0; padding: 0; }
+.pub-rows li { display: grid; grid-template-columns: 24px minmax(0, 1fr) 48px; gap: 8px 12px; align-items: center; padding: 14px 20px; }
+.pub-rows li + li { border-top: 1px solid var(--line); }
+.pub-rows .pub-rank { color: var(--mute); font-weight: 700; }
 .pub-rows .pub-name { font-weight: 700; }
 .pub-rows .pub-pct { font-weight: 700; text-align: right; }
-.pub-rows .pub-meta { grid-column: 1 / -1; }
+.pub-rows .pub-meter { grid-column: 2 / -1; }
+.pub-group > .pub-note { padding: 14px 20px; margin: 0; }
 .pub-tag { background: var(--line); color: var(--ink); border-radius: 4px; padding: 1px 8px; font-size: 13px; font-weight: 700; margin-left: 8px; }
 .pub-tag.top { background: var(--fgreen); color: var(--pitch); }
 .pub-meter { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
@@ -53,6 +61,15 @@
 .pub-learners .pub-name { font-weight: 700; font-size: 1.0625rem; }
 .pub-learners .pub-now { color: var(--mute); margin: 0 0 12px; }
 .pub-learners .pub-want { background: var(--warns); color: var(--ink); border-radius: 4px; padding: 2px 8px; font-size: 14px; font-weight: 700; display: inline-block; }
+/* Learner cards open the person's profile: the name button covers the card, with a chevron in the corner. */
+.pub-learners li { position: relative; padding-right: 32px; cursor: pointer; border: 1px solid transparent; transition: border-color 0.15s; }
+.pub-learners li:hover { border-color: var(--juniper); }
+.pub-learners li:has(.pub-open:focus-visible) { outline: 2px solid var(--acc); outline-offset: 2px; }
+.pub-open { display: block; border: 0; background: none; padding: 0; font: inherit; font-weight: 700; font-size: 1.0625rem; text-align: left; color: inherit; cursor: pointer; }
+.pub-open::after { content: ''; position: absolute; inset: 0; border-radius: 8px; }
+.pub-open:focus-visible { outline: none; }
+.pub-learners li::before { content: ''; position: absolute; right: 16px; top: 22px; width: 6px; height: 6px; border-top: 1.5px solid var(--mute); border-right: 1.5px solid var(--mute); transform: rotate(45deg); transition: right 0.15s, border-color 0.15s; }
+.pub-learners li:hover::before { right: 13px; border-color: var(--acc); }
 .pub-learners .pub-quip { margin: 12px 0 0; font-size: 14px; }
 
 /* Slack summary and actions */

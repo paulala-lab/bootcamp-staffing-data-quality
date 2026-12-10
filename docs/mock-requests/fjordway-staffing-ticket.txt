@@ -1,0 +1,22 @@
+Title: Staffing ticket
+Client: Fjordway
+Project: Fjordway runs buses and ferries in a fictional coastal region and wants its rider app to help people when things go wrong. Today the app plans trips well, but when a ferry is cancelled or a bus is late, riders find out at the stop. The goal is a redesigned journey planner and a disruption assistant that tells riders what happened and what to do next. The work has two parts:
+
+* Journey planner redesign. Research with daily commuters and occasional riders, then a simpler planner with live departures, platform changes and accessible routes.
+* Disruption assistant. Push messages and an in-app assistant that suggest another route when a trip breaks, written in plain language.
+
+Start date: ASAP, or mid January at the latest
+Duration: TBD, depends on how the pilot goes
+Skills/Roles:
+
+1. Senior UX designer
+   * 5+ years in UX design for consumer apps.
+   * Has designed journey planning or maps & location features, ideally in mobility.
+   * Has run user research and usability testing with real riders.
+2. Mobile developer
+   * Builds the new planner in React Native.
+   * Experience with maps & location and push notifications is a plus.
+
+Allocation needed: 3-4 days a week
+Language: English; Swedish is a plus
+Location: Helsinki office, some remote is fine I guess
