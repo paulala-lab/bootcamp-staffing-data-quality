@@ -2,11 +2,14 @@ import { useMemo, useState } from 'react';
 import { freshness, groupFor, pctFor, type RankMode, type RankedPerson } from './match';
 import type { Priority, SkillRow, TalentMatch } from './profile';
 import ProfileDialog from './ProfileDialog';
+import TalentSummary from './TalentSummary';
 import './talent.css';
 
 interface Props {
   step: 1 | 2 | 3;
   ranked: RankedPerson[];
+  /** Every open role's ranking, for the overview. */
+  rankings: RankedPerson[][];
   /** Role labels; tabs appear when there are several. */
   roles: string[];
   active: number;
@@ -80,8 +83,10 @@ function SkillPills({ result: r }: { result: TalentMatch }) {
   );
 }
 
-export default function TalentPanel({ step, ranked, roles, active, onPick, nudged, onNudge }: Props) {
+export default function TalentPanel({ step, ranked, rankings, roles, active, onPick, nudged, onNudge }: Props) {
   const [mode, setMode] = useState<RankMode>('balanced');
+  // While the ticket is being filled in, the side bar starts as a quiet overview; the full list is one click away.
+  const [expanded, setExpanded] = useState(false);
   const [open, setOpen] = useState<RankedPerson | null>(null);
 
   // On the published page the list stays in the order that was sent to staffing.
@@ -110,8 +115,33 @@ export default function TalentPanel({ step, ranked, roles, active, onPick, nudge
     );
   }
 
+  if (step === 2 && !expanded) {
+    return (
+      <div className="side quiet">
+        <h2>Matching talent</h2>
+        <p className="sub">Who could fit each role. Fill in the ticket first; this updates as you go.</p>
+        <TalentSummary
+          rankings={rankings}
+          roles={roles}
+          onOpen={(i) => {
+            onPick(i);
+            setExpanded(true);
+          }}
+        />
+        <button className="sum-all" onClick={() => setExpanded(true)}>
+          Show all matches
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="side">
+      {step === 2 && (
+        <button className="sum-back" onClick={() => setExpanded(false)}>
+          ← Overview
+        </button>
+      )}
       <h2>{step === 3 ? 'Shortlist sent to staffing' : 'Matching talent'}</h2>
       <p className="sub">
         {step === 3
@@ -155,6 +185,8 @@ export default function TalentPanel({ step, ranked, roles, active, onPick, nudge
           const f = freshness(p);
           const asked = nudged.includes(p.name);
           const goalsHit = r.goals.filter((g) => g.strength !== 'none').length;
+          // The person's own goal this role helps with, strongest first: says why it's a good move for them.
+          const topGoal = r.goals.find((g) => g.strength !== 'none');
           return (
             <div key={p.name}>
               {heading && <h3 className={`group g${group}`}>{heading}</h3>}
@@ -188,6 +220,15 @@ export default function TalentPanel({ step, ranked, roles, active, onPick, nudge
                       )}
                     </dd>
                   </div>
+                  {topGoal && (
+                    <div>
+                      <dt>Goal</dt>
+                      <dd className="goal-line">
+                        ↑ {topGoal.goal.text}
+                        {goalsHit > 1 && <small> · +{goalsHit - 1} more</small>}
+                      </dd>
+                    </div>
+                  )}
                   <div>
                     <dt>Skills</dt>
                     <dd>

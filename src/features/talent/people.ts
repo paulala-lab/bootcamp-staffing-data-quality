@@ -114,6 +114,7 @@ export const PEOPLE: TalentProfile[] = [
     },
     interest: {},
     goals: [
+      { text: 'Design a banking or fintech app', about: ['Fintech', 'Information architecture'] },
       { text: 'Mentor a junior designer', about: ['Mentoring'] },
       { text: 'Work on public transport', about: ['Mobility', 'Public sector'] },
     ],
@@ -300,6 +301,10 @@ export const PEOPLE: TalentProfile[] = [
     },
     interest: { 'Instrument cluster': 3 },
     goals: [
+      {
+        text: 'Make accessibility part of every design system I touch',
+        about: ['Accessibility (WCAG)', 'Design systems'],
+      },
       {
         text: 'Design a car cluster, not just web dashboards',
         about: ['Instrument cluster', 'Automotive HMI', 'Automotive'],
@@ -583,6 +588,8 @@ export const PEOPLE: TalentProfile[] = [
     },
     interest: {},
     goals: [
+      { text: 'Build data-heavy dashboards in React', about: ['Dashboard design', 'Data visualisation'] },
+      { text: 'Ship a mobile app in React Native', about: ['React Native', 'React'] },
       { text: 'Build a first production LLM feature', about: ['LLMs & agents'] },
       { text: 'Become a tech lead', about: ['Lead'] },
     ],

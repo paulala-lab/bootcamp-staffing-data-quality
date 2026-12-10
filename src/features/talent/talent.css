@@ -2,8 +2,10 @@
 .role-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
 .role-tabs button { min-height: 36px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--dbark-edge); background: var(--bg); font-size: 14px; }
 .role-tabs button.on { background: var(--spruce); border-color: var(--spruce); color: var(--snow); font-weight: 700; }
-.side { position: sticky; top: 16px; align-self: start; background: var(--side); border: 1px solid var(--dbark-edge); border-radius: 6px; padding: 20px; }
-@media (max-width: 860px) { .side { position: static; } }
+.side { position: sticky; top: var(--below-bar, 16px); align-self: start; background: var(--side); border: 1px solid var(--dbark-edge); border-radius: 6px; padding: 20px; }
+/* Taller than the window: the side bar scrolls on its own, so every match can be reached while the form stays in view. */
+.side { max-height: calc(100vh - var(--below-bar, 16px) - 16px); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+@media (max-width: 860px) { .side { position: static; max-height: none; overflow: visible; } }
 .side h2 { font-size: 1.5rem; }
 .side .sub { color: var(--mute); font-size: 14px; margin: 4px 0 14px; }
 .person { border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; margin-bottom: 10px; background: var(--bg); }
@@ -42,9 +44,9 @@
 .person .nudge, .person .role-tabs { position: relative; z-index: 1; }
 
 /* Profile popup */
-.profile { width: min(620px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
+.profile { width: min(880px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
 .profile::backdrop { background: rgb(15 15 15 / 0.5); }
-.profile-in { padding: 22px 24px 20px; }
+.profile-in { padding: 26px 32px 24px; }
 .profile-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
 .profile h2 { font-size: 1.6rem; }
 .profile .t { font-size: 14px; color: var(--mute); margin: 4px 0 0; }
@@ -74,7 +76,6 @@
 .goals li.off .pill { background: none; }
 .projects li { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
 .projects li:not(.hit) { color: var(--mute); }
-.profile footer { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
 .profile .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Bench and current project. Bench = free now, so it gets the warm highlight staffing should act on. */
@@ -143,3 +144,80 @@
 .profile .cat-g .all-skills { margin: 0; }
 .profile .cat.learn .cat-h { background: var(--grows); }
 .profile .goals li.off { padding: 6px 10px; }
+
+/* Overview while the ticket is filled in: quieter than the form, one row per role. */
+.side.quiet { background: var(--bg); border-color: var(--line); }
+.sum-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 12px; padding: 0; font-size: 12px; color: var(--mute); }
+.sum-legend li::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; background: var(--seg); }
+.summary .g0 { --seg: var(--fgreen); }
+.summary .g1 { --seg: var(--juniper); }
+.summary .g2 { --seg: var(--dbark); }
+.sum-roles { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.sum-role { display: grid; gap: 8px; width: 100%; text-align: left; padding: 12px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--side); font: inherit; color: inherit; cursor: pointer; transition: border-color 0.15s; }
+.sum-role:hover { border-color: var(--juniper); }
+.sum-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.sum-name { font-weight: 700; font-size: 15px; }
+.sum-count { font-size: 12px; color: var(--mute); white-space: nowrap; }
+.sum-bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--line); }
+.sum-bar span { background: var(--seg); }
+.sum-bar span + span { border-left: 2px solid var(--side); }
+.sum-top { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.sum-faces { display: flex; }
+.face { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-size: 11px; font-weight: 700; background: var(--seg); color: var(--snow); border: 2px solid var(--side); }
+.face.g2 { color: var(--pitch); }
+.face + .face { margin-left: -8px; }
+.sum-names { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sum-names small { color: var(--mute); }
+.sum-go { color: var(--mute); }
+.sum-all { margin-top: 12px; width: 100%; min-height: 40px; border-radius: 99px; border: 1px solid var(--dbark-edge); background: var(--bg); font-weight: 700; }
+.sum-back { border: 0; background: none; padding: 0; margin: 0 0 8px; font-size: 14px; font-weight: 700; color: var(--acc); }
+
+/* A chevron in the top right corner of every card that opens: talent cards and the overview's role rows. */
+.person { padding-right: 44px; }
+.person::after, .sum-role::after {
+  content: '';
+  position: absolute;
+  right: 18px;
+  top: 20px;
+  width: 9px;
+  height: 9px;
+  border-top: 2px solid var(--mute);
+  border-right: 2px solid var(--mute);
+  transform: rotate(45deg);
+  transition: right 0.15s, border-color 0.15s;
+  pointer-events: none;
+}
+.sum-role { position: relative; padding-right: 40px; }
+.person:hover::after, .sum-role:hover::after, .person:has(.open:focus-visible)::after { right: 14px; border-color: var(--acc); }
+.sum-go { display: none; }
+
+/* Wider pop-up: skill categories sit side by side, strongest skills and "wants to learn" span the row. */
+@media (min-width: 720px) {
+  .profile .skills-b { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+  .profile .skills-b > .strongest, .profile .skills-b > .cat.learn { grid-column: 1 / -1; }
+  .profile .skills-b > .cat { margin-top: 0; }
+}
+
+/* The pop-up's header (name, title, close) stays at the top while the profile scrolls. */
+.profile-head { position: sticky; top: -12px; z-index: 2; margin: -26px -32px 0; padding: 26px 32px 12px; background: var(--bg); border-bottom: 1px solid transparent; transition: border-color 0.15s; }
+.profile-head.stuck { border-bottom-color: var(--line); }
+
+/* The footer (profile freshness and the update request) stays at the bottom while the profile scrolls. */
+.profile-foot { position: sticky; bottom: -10px; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 18px -32px -24px; padding: 14px 32px 24px; background: var(--bg); border-top: 1px solid var(--line); }
+.profile-foot .meta { margin: 0; }
+.ask-update { min-height: 40px; padding: 0 18px; border-radius: 99px; border: 0; background: var(--acc); color: var(--acc-ink); font-weight: 700; font-size: 14px; cursor: pointer; }
+.ask-update:hover:not(:disabled) { background: color-mix(in srgb, var(--acc) 85%, var(--pitch)); }
+.ask-update:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.ask-update:disabled { background: var(--oks); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ok); cursor: default; }
+
+/* Talent cards: every pill in one neutral colour, so the card reads calmly. The words (expert, wants to grow, ↔, ↑) carry the meaning. */
+.side .person .pill { background: var(--panel); color: var(--ink); border: 1px solid var(--line); box-shadow: none; outline: 0; }
+
+/* The person's own goal that this role helps with, in their words. */
+.person .goal-line { font-size: 13px; font-weight: 700; line-height: 1.35; }
+.person .goal-line small { font-weight: 400; color: var(--mute); }
+
+/* Opened from a learning opportunity: the skill they want to learn stands out in "Wants to learn". */
+/* Same rose as the "Wants to learn" label on the published page's learning cards. */
+.profile .learn-callout { margin-top: 14px; background: var(--warns); border-left-color: var(--warn); }
+.all-skills .pill.sk-grow.learn-hit { font-weight: 700; background: var(--warns); box-shadow: inset 0 0 0 1.5px var(--warn); }
