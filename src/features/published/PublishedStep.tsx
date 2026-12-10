@@ -149,28 +149,36 @@ export default function PublishedStep({ ticket: t, shortlists, onNew }: Props) {
           Ranked by how well their skills match the must-haves. A human makes the final call, and skills are not the whole story
           (see below).
         </p>
-        {t.roles.map((r, i) => (
-          <div key={r.id}>
-            {t.roles.length > 1 && <h3 className="pub-role">{roleLabel(r)}</h3>}
-            <ul className="pub-rows">
-              {(shortlists[i] || []).map(({ person, result }, n) => (
-                <li key={person.name}>
-                  <div>
-                    <span className="pub-name">{person.name}</span>
-                    <span className={`pub-tag${n === 0 ? ' top' : ''}`}>{TAGS[n] ?? 'Worth a look'}</span>
-                  </div>
-                  <div className="pub-pct">{result.pct}%</div>
-                  <div className="pub-meta">
+        <div className="pub-groups">
+          {t.roles.map((r, i) => (
+            <section key={r.id} className="pub-group" aria-label={roleLabel(r)}>
+              <header className="pub-group-h">
+                <h3 className="pub-role">{roleLabel(r)}</h3>
+                {t.roles.length > 1 && (
+                  <span className="pub-count">
+                    Role {i + 1} of {t.roles.length}
+                  </span>
+                )}
+              </header>
+              <ol className="pub-rows">
+                {(shortlists[i] || []).map(({ person, result }, n) => (
+                  <li key={person.name}>
+                    <span className="pub-rank">{n + 1}</span>
+                    <div className="pub-who">
+                      <span className="pub-name">{person.name}</span>
+                      <span className={`pub-tag${n === 0 ? ' top' : ''}`}>{TAGS[n] ?? 'Worth a look'}</span>
+                    </div>
+                    <div className="pub-pct">{result.pct}%</div>
                     <div className="pub-meter" role="img" aria-label={`${result.pct} percent match`}>
                       <span style={{ width: `${result.pct}%` }} />
                     </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            {(shortlists[i] || []).length === 0 && <p className="pub-note">No matches for this role yet.</p>}
-          </div>
-        ))}
+                  </li>
+                ))}
+              </ol>
+              {(shortlists[i] || []).length === 0 && <p className="pub-note">No matches for this role yet.</p>}
+            </section>
+          ))}
+        </div>
       </section>
 
       {learners.length > 0 && (
