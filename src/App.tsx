@@ -95,8 +95,14 @@ export default function App() {
       </header>
       <div className="band">
         <div className={`band-in${step === 3 ? ' published' : ''}`} role={step === 3 ? 'status' : undefined}>
-          <h1>{page.title}</h1>
-          <p>{page.sub}</p>
+          {step === 2 && ticket ? (
+            <TicketHeader ticket={ticket} />
+          ) : (
+            <>
+              <h1>{page.title}</h1>
+              {page.sub && <p>{page.sub}</p>}
+            </>
+          )}
           {step === 1 && <NextSteps />}
         </div>
       </div>
