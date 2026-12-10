@@ -53,7 +53,9 @@ button { cursor: pointer; }
 }
 
 /* Internal-tool chrome: Spruce top bar, Light Bark header band, white work area */
-.bar { background: var(--spruce); color: var(--snow); }
+.bar { background: var(--spruce); color: var(--snow); position: sticky; top: 0; z-index: 20; }
+/* Where side panels stick: just below the pinned top bar. */
+:root { --below-bar: 76px; }
 .bar-in, .band-in, .wrap { max-width: 1360px; margin: 0 auto; padding-left: max(4vw, 16px); padding-right: max(4vw, 16px); }
 .bar-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; min-height: 60px; }
 .brand { font-size: 20px; font-weight: 400; letter-spacing: -0.01em; }
@@ -67,7 +69,6 @@ button { cursor: pointer; }
 .band-in { padding-top: 24px; padding-bottom: 26px; }
 .band h1 { font-size: clamp(1.75rem, 3vw, 2rem); }
 .band p { margin: 8px 0 0; max-width: 72ch; font-size: 15px; }
-.band-in.published { border-left: 6px solid var(--fgreen); padding-left: calc(max(4vw, 16px) - 6px); } /* the left rule sits at the content edge */
 
 /* Layout */
 .wrap { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; padding-top: 22px; padding-bottom: 48px; }

@@ -61,6 +61,15 @@
 .pub-learners .pub-name { font-weight: 700; font-size: 1.0625rem; }
 .pub-learners .pub-now { color: var(--mute); margin: 0 0 12px; }
 .pub-learners .pub-want { background: var(--warns); color: var(--ink); border-radius: 4px; padding: 2px 8px; font-size: 14px; font-weight: 700; display: inline-block; }
+/* Learner cards open the person's profile: the name button covers the card, with a chevron in the corner. */
+.pub-learners li { position: relative; padding-right: 32px; cursor: pointer; border: 1px solid transparent; transition: border-color 0.15s; }
+.pub-learners li:hover { border-color: var(--juniper); }
+.pub-learners li:has(.pub-open:focus-visible) { outline: 2px solid var(--acc); outline-offset: 2px; }
+.pub-open { display: block; border: 0; background: none; padding: 0; font: inherit; font-weight: 700; font-size: 1.0625rem; text-align: left; color: inherit; cursor: pointer; }
+.pub-open::after { content: ''; position: absolute; inset: 0; border-radius: 8px; }
+.pub-open:focus-visible { outline: none; }
+.pub-learners li::before { content: ''; position: absolute; right: 16px; top: 22px; width: 6px; height: 6px; border-top: 1.5px solid var(--mute); border-right: 1.5px solid var(--mute); transform: rotate(45deg); transition: right 0.15s, border-color 0.15s; }
+.pub-learners li:hover::before { right: 13px; border-color: var(--acc); }
 .pub-learners .pub-quip { margin: 12px 0 0; font-size: 14px; }
 
 /* Slack summary and actions */

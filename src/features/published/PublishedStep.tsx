@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Ticket } from '../../shared/types';
-import type { RankedPerson } from '../talent/match';
+import { score, type RankedPerson } from '../talent/match';
+import ProfileDialog from '../talent/ProfileDialog';
 import { PEOPLE } from '../talent/people';
-import { roleLabel, ticketTitle } from '../../shared/ticket';
+import { roleLabel, roleNeed, ticketTitle } from '../../shared/ticket';
 import { slackSummary } from './slackSummary';
 import { findLearners } from './learners';
 import './published.css';
@@ -49,7 +50,17 @@ export default function PublishedStep({ ticket: t, shortlists, onNew }: Props) {
   const [toast, setToast] = useState('');
   const toastTimer = useRef<number>(undefined);
 
-  const learners = useMemo(() => findLearners(t, PEOPLE, shortlists), [t, shortlists]);
+  // Two learners: enough to make the point, and each card has room to breathe.
+  const learners = useMemo(() => findLearners(t, PEOPLE, shortlists, 2), [t, shortlists]);
+  /** A learner's profile, scored for the role whose skill they want to learn. */
+  const [learnerOpen, setLearnerOpen] = useState<{ entry: RankedPerson; wants: string } | null>(null);
+  const [nudged, setNudged] = useState<string[]>([]);
+  const openLearner = (name: string, wants: string) => {
+    const person = PEOPLE.find((x) => x.name === name);
+    if (!person) return;
+    const i = Math.max(0, t.roles.findIndex((r) => r.must.includes(wants) || r.nice.includes(wants)));
+    setLearnerOpen({ entry: { person, result: score(person, roleNeed(t, i)) }, wants });
+  };
   const summary = slackSummary(t, shortlists, { smile, learning: inviteLearners && learners.length > 0 });
 
   // The status line cycles on its own, and on click.
@@ -198,13 +209,24 @@ export default function PublishedStep({ ticket: t, shortlists, onNew }: Props) {
           <ul className="pub-learners">
             {learners.map(({ person, wants }, i) => (
               <li key={person.name}>
-                <div className="pub-name">{person.name}</div>
+                <button className="pub-name pub-open" onClick={() => openLearner(person.name, wants)}>
+                  {person.name}
+                </button>
                 <p className="pub-now">{person.title}</p>
-                <span className="pub-want">Wants to learn: {wants}</span>
+                <span className="pub-want">↑ Wants to learn: {wants}</span>
                 <p className="pub-quip">{QUIPS[i % QUIPS.length]}</p>
               </li>
             ))}
           </ul>
+          {learnerOpen && (
+            <ProfileDialog
+              entry={learnerOpen.entry}
+              learning={learnerOpen.wants}
+              asked={nudged.includes(learnerOpen.entry.person.name)}
+              onNudge={() => setNudged((n) => [...n, learnerOpen.entry.person.name])}
+              onClose={() => setLearnerOpen(null)}
+            />
+          )}
           <label className="pub-toggle">
             <input type="checkbox" checked={inviteLearners} onChange={(e) => setInviteLearners(e.target.checked)} />
             <span>
