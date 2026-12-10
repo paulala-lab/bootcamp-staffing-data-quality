@@ -101,7 +101,8 @@ export function parseRequest(text: string): ParseResult {
   ticket.project = labels.project ?? raw.filter((x) => PROJECT.test(x)).join(' ');
   const teamSentence = raw.find((x) => TEAM.test(x));
   ticket.team = labels.team ?? (teamSentence ? teamSentence.replace(TEAM_PREFIX, '').replace(/\.$/, '') : '');
-  const contact = text.match(/contact(?: person)?\s*:?\s*([A-Z][^.\n]*)/i);
+  // "Contact: Nora Field", not "personal contacts" or "contact person)" in a sentence.
+  const contact = text.match(/\b[Cc]ontact(?: [Pp]erson)?\b\s*:?\s*([A-Z][^.\n]*)/);
   ticket.contact = labels.contact ?? (contact ? contact[1].trim() : '');
   ticket.domain = labels.domain ?? (/automotive|oem|car\b/.test(s) ? 'Automotive' : '');
   ticket.client = labels.client ?? (/confidential|oem/.test(s) ? 'Automotive OEM (confidential)' : '');
@@ -239,7 +240,9 @@ export function parseRequest(text: string): ParseResult {
     });
 
   // Likelihood
-  const likely = from('likelihood').match(/(?:likelihood|likely|chance)\D{0,12}(\d{2,3})\s*%|(\d{2,3})\s*%\s*(?:likely|likelihood|chance|sure)/);
+  const likely = from('likelihood').match(
+    /(?:likelihood|likely|chance)\D{0,12}(\d{2,3})\s*%|(\d{2,3})\s*%\s*(?:likely|likelihood|chance|sure)/,
+  );
   if (likely) ticket.likelihood = `${likely[1] || likely[2]}%`;
   else if (labels.likelihood && percents(labels.likelihood).length) ticket.likelihood = percents(labels.likelihood)[0];
   else if (/\b(signed|confirmed|won)\b/.test(s)) ticket.likelihood = '100%';

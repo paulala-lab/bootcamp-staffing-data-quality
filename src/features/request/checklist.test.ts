@@ -6,7 +6,8 @@ import { cleanPdfText, looksScanned } from './readPdf';
 /** A quick message sent before anyone has filled in the template. */
 const QUICK_SLACK = 'anyone free for a ux gig? client wants someone from jan, munich, figma + research. prob 3 months';
 
-const statuses = (text: string) => Object.fromEntries(checklist(text).map((i) => [i.id, i.status])) as Record<string, CheckStatus>;
+const statuses = (text: string) =>
+  Object.fromEntries(checklist(text).map((i) => [i.id, i.status])) as Record<string, CheckStatus>;
 const detail = (text: string, id: string) => checklist(text).find((i) => i.id === id)?.detail;
 
 describe('checklist', () => {
@@ -19,7 +20,19 @@ describe('checklist', () => {
   describe('Slack staffing ticket', () => {
     it('reads each field of the template', () => {
       const s = statuses(SLACK_TICKET);
-      for (const id of ['client', 'project', 'domain', 'priority', 'dur', 'roles', 'alloc', 'lang', 'loc', 'likelihood', 'contact']) {
+      for (const id of [
+        'client',
+        'project',
+        'domain',
+        'priority',
+        'dur',
+        'roles',
+        'alloc',
+        'lang',
+        'loc',
+        'likelihood',
+        'contact',
+      ]) {
         expect(s[id], id).toBe('found');
       }
       expect(detail(SLACK_TICKET, 'client')).toBe('Nordlicht Energy');
@@ -42,7 +55,8 @@ describe('checklist', () => {
     });
 
     it('marks an empty field as missing and a role without seniority as unclear', () => {
-      const ticket = '*Client: Acme\n*Domain:\n*Skills/Roles (open)\n* Python\n* Data pipelines\n*Contact: [@sam](https://example.com/sam)';
+      const ticket =
+        '*Client: Acme\n*Domain:\n*Skills/Roles (open)\n* Python\n* Data pipelines\n*Contact: [@sam](https://example.com/sam)';
       const s = statuses(ticket);
       expect(s.domain).toBe('missing');
       expect(s.roles).toBe('unclear');
@@ -70,7 +84,9 @@ describe('checklist', () => {
     });
 
     it('shows the role and its skills', () => {
-      expect(detail(SAMPLE_REQUEST, 'roles')).toBe('Senior UX Designer · Navigation, Instrument cluster, Design systems');
+      expect(detail(SAMPLE_REQUEST, 'roles')).toBe(
+        'Senior UX Designer · Navigation, Instrument cluster, Design systems',
+      );
     });
 
     it('flags a role without seniority and does not assume a language', () => {
@@ -78,6 +94,22 @@ describe('checklist', () => {
       expect(s.roles).toBe('unclear');
       expect(s.lang).toBe('missing');
     });
+  });
+});
+
+describe('checklist and ticket agree', () => {
+  const status = (text: string, id: string) => checklist(text).find((c) => c.id === id)?.status;
+
+  it('marks a field unclear when the ticket step will ask about it, even in the template', () => {
+    const ticket =
+      'Client: Acme\nStart date: March 2027\nAllocation needed: Designers 100%, then 60%\nDuration: 6 months';
+    expect(status(ticket, 'start')).toBe('unclear');
+    expect(status(ticket, 'alloc')).toBe('unclear');
+    expect(status(ticket, 'dur')).toBe('found');
+  });
+
+  it('keeps a template field found when the ticket step settles it', () => {
+    expect(status('Client: Acme\nStart date: 1 February 2027\nAllocation needed: 100%', 'start')).toBe('found');
   });
 });
 

@@ -1,3 +1,4 @@
+import type { ParseResult } from '../../shared/types';
 import { parseRequest } from '../ticket/parseRequest';
 
 /** found = the request says it, unclear = it says something vague, missing = it says nothing. */
@@ -44,12 +45,26 @@ const SENIORITY = /\b(junior|mid|senior|lead|principal|expert)\b/i;
 export function checklist(text: string): CheckItem[] {
   if (!text.trim()) return IDS.map((id) => ({ id, label: FIELDS[id].label, status: 'missing', detail: '' }));
   const fields = templateFields(text);
-  const fallback = fromFreeText(text);
+  const parsed = parseRequest(text);
+  const fallback = fromFreeText(text, parsed);
+  const asked = new Set(parsed.questions.map((q) => q.id));
   return IDS.map((id) => {
     const value = fields.get(id);
-    return { id, label: FIELDS[id].label, ...(value === undefined ? fallback[id] : fromTemplate(id, value)) };
+    const result = value === undefined ? fallback[id] : fromTemplate(id, value);
+    // The ticket step asks about this field, so it isn't settled yet, even when the template fills it in.
+    const ask = ASKED[id];
+    const settled = !(ask && asked.has(ask[0]) && result.status === 'found');
+    return { id, label: FIELDS[id].label, ...(settled ? result : unclear(ask![1])) };
   });
 }
+
+/** Ticket-step questions that mean a field is still unclear, with the reason the checklist shows. */
+const ASKED: Partial<Record<CheckId, [string, string]>> = {
+  start: ['start', 'No exact date yet'],
+  alloc: ['alloc', 'Changes over time or between roles'],
+  dur: ['dur', 'Not decided yet'],
+  loc: ['remote', 'On-site days unclear'],
+};
 
 type Result = Pick<CheckItem, 'status' | 'detail'>;
 const found = (detail: string): Result => ({ status: 'found', detail });
@@ -98,9 +113,8 @@ function fromTemplate(id: CheckId, value: string): Result {
 }
 
 /** The checklist for a request written as free text, using the ticket parser. */
-function fromFreeText(text: string): Record<CheckId, Result> {
+function fromFreeText(text: string, { ticket: t, questions }: ParseResult): Record<CheckId, Result> {
   const s = text.toLowerCase();
-  const { ticket: t, questions } = parseRequest(text);
   const asked = (id: string) => questions.some((q) => q.id === id);
   const role = t.roles[0];
   const or = (value: string, vague = ''): Result => (value ? found(value) : vague ? unclear(vague) : missing);
@@ -113,7 +127,10 @@ function fromFreeText(text: string): Record<CheckId, Result> {
     priority: or(t.priority),
     start: or(t.start, asked('start') ? 'Two different dates mentioned' : ''),
     dur: or(t.dur, /\btbd\b|\btba\b|open[- ]ended|longer|not sure/.test(s) ? 'Not decided yet' : ''),
-    roles: or(role.role && role.sen ? `${role.sen} ${role.role}${skills}` : '', role.role ? `${role.role}${skills}. Seniority not given` : ''),
+    roles: or(
+      role.role && role.sen ? `${role.sen} ${role.role}${skills}` : '',
+      role.role ? `${role.role}${skills}. Seniority not given` : '',
+    ),
     alloc: or(t.alloc, asked('alloc') ? 'Given as a range' : ''),
     // The parser assumes English when nothing is said, so only count a language that is named.
     lang: or(/english|german|finnish|swedish|language/.test(s) ? t.lang : ''),
