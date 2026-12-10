@@ -41,15 +41,14 @@ describe('multi-role template requests', () => {
     const { ticket, questions } = parseRequest(NORTHBANK);
     expect(ticket.client).toBe('Northbank');
     expect(ticket.domain).toBe('Fintech');
-    expect(ticket.priority).toBe('Yes');
-    expect(ticket.start).toBe('01.02.2027');
     expect(ticket.dur).toBe('4 months');
-    expect(ticket.alloc).toBe('100%');
     expect(ticket.lang).toBe('English');
     expect(ticket.loc).toBe('London, hybrid');
     expect(ticket.project).toMatch(/^Northbank wants to make its app simpler/);
-    // Only the likelihood is not in the request
-    expect(questions.map((q) => q.id)).toEqual(['likelihood']);
+    // Left open on purpose, so a demo has questions to answer: a month-only start, an allocation
+    // that changes, no priority line and no likelihood.
+    expect([ticket.priority, ticket.start, ticket.alloc]).toEqual(['', '', '']);
+    expect(questions.map((q) => q.id)).toEqual(['start', 'alloc', 'priority', 'likelihood']);
   });
 
   it('asks about a month-only start and an allocation that changes', () => {

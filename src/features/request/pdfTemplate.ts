@@ -29,9 +29,23 @@ const headingOf = (line: string) => HEADINGS.find(([re]) => re.test(line.trim().
 /** A PDF needs this many headings before it is read as a ticket. */
 const MIN_HEADINGS = 4;
 
+/**
+ * A free-text PDF (a message or brief) wraps its text across lines. Join each paragraph back into one line,
+ * so it reads as it would if pasted. A heading in capitals stays on its own line.
+ */
+function unwrap(lines: string[]): string {
+  const out: string[] = [];
+  for (const line of lines) {
+    const prev = out[out.length - 1];
+    if (prev && line && prev !== prev.toUpperCase()) out[out.length - 1] = join(prev, line);
+    else out.push(line);
+  }
+  return out.join('\n');
+}
+
 export function pdfToTemplate(text: string): string {
   const lines = text.split('\n').map((l) => l.trim());
-  if (lines.filter((l) => headingOf(l)).length < MIN_HEADINGS) return text;
+  if (lines.filter((l) => headingOf(l)).length < MIN_HEADINGS) return unwrap(lines);
 
   const out: string[] = [];
   let label = '';

@@ -4,6 +4,8 @@ import { parseRequest } from '../ticket/parseRequest';
 import { checklist } from './checklist';
 import { pdfToTemplate } from './pdfTemplate';
 import { cleanPdfText, joinItems, type PdfItem } from './readPdf';
+import AUTOMOTIVE_PDF from '../../../docs/mock-requests/automotive-staffing-request.pdf?inline';
+import AUTOMOTIVE_TXT from '../../../docs/mock-requests/automotive-staffing-request.txt?raw';
 import FJORDWAY_PDF from '../../../docs/mock-requests/fjordway-staffing-ticket.pdf?inline';
 import FJORDWAY_TXT from '../../../docs/mock-requests/fjordway-staffing-ticket.txt?raw';
 import NORTHBANK_PDF from '../../../docs/mock-requests/northbank-staffing-ticket.pdf?inline';
@@ -95,9 +97,10 @@ describe('pdfToTemplate', () => {
     ]);
   });
 
-  it('leaves text that is not a ticket alone', () => {
-    const text = 'Senior UX designer in Munich\nfrom January.';
-    expect(pdfToTemplate(text)).toBe(text);
+  it('joins a free-text message back into one paragraph, keeping a heading in capitals apart', () => {
+    expect(pdfToTemplate('MESSAGE\nSenior UX designer in Munich\nfrom January.\nContact: Nora Field.')).toBe(
+      'MESSAGE\nSenior UX designer in Munich from January. Contact: Nora Field.',
+    );
   });
 });
 
@@ -106,6 +109,7 @@ describe('mock request PDFs', () => {
     northbank: [NORTHBANK_PDF, NORTHBANK_TXT],
     nri: [NRI_PDF, NRI_TXT],
     fjordway: [FJORDWAY_PDF, FJORDWAY_TXT],
+    automotive: [AUTOMOTIVE_PDF, AUTOMOTIVE_TXT],
   };
   for (const [name, [pdfUrl, txt]] of Object.entries(mocks)) {
     it(`${name}: the PDF gives the same ticket and checklist as the text`, async () => {
