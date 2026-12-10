@@ -2,7 +2,7 @@ import type { Ticket } from '../../shared/types';
 import { parseLanguages } from './languages';
 
 export interface HeaderLines {
-  /** "UX Designer" (several roles: "UX Designer + AI Engineer") */
+  /** "UX Designer"; 2 roles: "UX Designer + AI Engineer"; more: "Product Designer + 3 more roles" */
   title: string;
   /** "Munich, hybrid · Senior · English, German (nice-to-have) · 60% FTE", leaving out what isn't filled */
   subtitle: string;
@@ -23,9 +23,11 @@ export function headerLines(t: Ticket): HeaderLines {
   const roles = t.roles.map((r) => r.role.trim()).filter(Boolean);
   const seniority = t.roles.map((r) => r.sen).filter(Boolean);
   const alloc = t.alloc.trim();
+  // Up to 2 roles fit on one line; with more, name the first and count the rest, and leave seniority to the role cards.
+  const many = roles.length > 2;
   return {
-    title: roles.length ? roles.join(' + ') : 'New ticket',
-    subtitle: [t.loc.trim(), seniority.join(' + '), languagesShort(t.lang), alloc && `${alloc} FTE`]
+    title: !roles.length ? 'New ticket' : many ? `${roles[0]} + ${roles.length - 1} more roles` : roles.join(' + '),
+    subtitle: [t.loc.trim(), !many && seniority.join(' + '), languagesShort(t.lang), alloc && `${alloc} FTE`]
       .filter(Boolean)
       .join(' · '),
     client: t.client.trim(),

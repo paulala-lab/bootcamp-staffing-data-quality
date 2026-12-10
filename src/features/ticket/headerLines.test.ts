@@ -31,6 +31,13 @@ describe('headerLines', () => {
     expect(headerLines(t).subtitle).toContain('Senior + Mid');
   });
 
+  it('names the first role and counts the rest when there are more than 2', () => {
+    const t = twoRoleTicket();
+    t.roles = [...t.roles, { ...t.roles[1], id: 'x3', role: 'Frontend Developer' }];
+    expect(headerLines(t).title).toBe('UX Designer + 2 more roles');
+    expect(headerLines(t).subtitle).not.toContain('Senior');
+  });
+
   it('falls back when there is no role', () => {
     expect(headerLines({ ...twoRoleTicket(), roles: [] }).title).toBe('New ticket');
   });
