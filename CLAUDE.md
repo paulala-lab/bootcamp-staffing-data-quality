@@ -30,3 +30,9 @@ Four people build this app at the same time, each in their own folder:
 npm test         # all areas' tests
 npm run build    # type-check and build
 ```
+
+## Team harness
+
+The shared Claude Code harness lives in `.claude/` (agents, commands, rules, hooks), from [general-harness](https://github.com/futu-marcos-silveira/general-harness). Its general instructions are below. The rules above about this repo come first.
+
+@.claude/HARNESS.md

@@ -1,0 +1,128 @@
+{
+  "model": "fable[1m]",
+  "includeCoAuthoredBy": false,
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/scripts/hooks/pre-bash-block-no-verify.js\""
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/scripts/hooks/run-with-flags.js\" \"pre:bash:commit-quality\" \"scripts/hooks/pre-bash-commit-quality.js\" \"strict\""
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/scripts/hooks/run-with-flags.js\" \"pre:config-protection\" \"scripts/hooks/config-protection.js\" \"standard,strict\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/scripts/hooks/post-bash-command-log.js\" audit"
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/scripts/hooks/run-with-flags.js\" \"post:edit:accumulate\" \"scripts/hooks/post-edit-accumulator.js\" \"standard,strict\""
+          }
+        ]
+      },
+      {
+        "matcher": "Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/scripts/hooks/run-with-flags.js\" \"post:edit:console-warn\" \"scripts/hooks/post-edit-console-warn.js\" \"standard,strict\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/scripts/hooks/run-with-flags.js\" \"stop:format-typecheck\" \"scripts/hooks/stop-format-typecheck.js\" \"standard,strict\"",
+            "timeout": 300
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/scripts/hooks/run-with-flags.js\" \"stop:check-console-log\" \"scripts/hooks/check-console-log.js\" \"standard,strict\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  },
+  "enabledPlugins": {
+    "rust-analyzer-lsp@claude-plugins-official": false,
+    "swift-lsp@claude-plugins-official": true
+  },
+  "tui": "fullscreen",
+  "agentPushNotifEnabled": true,
+  "skillOverrides": {
+    "agentic-engineering": "off",
+    "ai-first-engineering": "off",
+    "ai-regression-testing": "off",
+    "api-design": "off",
+    "architecture-decision-records": "off",
+    "article-writing": "off",
+    "autonomous-agent-harness": "off",
+    "autonomous-loops": "off",
+    "backend-patterns": "off",
+    "benchmark": "off",
+    "claude-api": "off",
+    "coding-standards": "off",
+    "database-migrations": "off",
+    "deep-research": "off",
+    "deployment-patterns": "off",
+    "design-system": "off",
+    "docker-patterns": "off",
+    "e2e-testing": "off",
+    "frontend-patterns": "off",
+    "git-workflow": "off",
+    "golang-patterns": "off",
+    "golang-testing": "off",
+    "hexagonal-architecture": "off",
+    "mcp-server-patterns": "off",
+    "nestjs-patterns": "off",
+    "product-lens": "off",
+    "prompt-optimizer": "off",
+    "python-patterns": "off",
+    "python-testing": "off",
+    "pytorch-patterns": "off",
+    "refactor": "off",
+    "rust-patterns": "off",
+    "rust-testing": "off",
+    "security-review": "off",
+    "swift-actor-persistence": "off",
+    "swift-concurrency-6-2": "off",
+    "swift-protocol-di-testing": "off",
+    "swiftui-patterns": "off",
+    "tdd-workflow": "off",
+    "tech-debt-finder": "off",
+    "token-budget-advisor": "off",
+    "verification-loop": "off"
+  },
+  "theme": "auto"
+}
