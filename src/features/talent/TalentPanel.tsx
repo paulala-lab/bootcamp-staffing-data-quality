@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
-import { freshness, groupFor, pctFor, type RankMode, type RankedPerson } from './match';
+import { freshness, groupFor, monthsOld, pctFor, type RankMode, type RankedPerson } from './match';
 import type { Priority, SkillRow, TalentMatch } from './profile';
 import ProfileDialog from './ProfileDialog';
+import ProfileQuality from './ProfileQuality';
 import TalentSummary from './TalentSummary';
 import './talent.css';
 
@@ -131,6 +132,7 @@ export default function TalentPanel({ step, ranked, rankings, roles, active, onP
         <button className="sum-all" onClick={() => setExpanded(true)}>
           Show all matches
         </button>
+        <ProfileQuality people={rankings[0]?.map((r) => r.person) ?? []} nudged={nudged} onNudge={onNudge} />
       </div>
     );
   }
@@ -248,6 +250,12 @@ export default function TalentPanel({ step, ranked, rankings, roles, active, onP
                     </dd>
                   </div>
                 </dl>
+                {f.level === 'stale' && (
+                  <p className="stale-note" role="note">
+                    Score may be off. This profile is {monthsOld(p)} months old, so skills
+                    and availability could have changed.
+                  </p>
+                )}
               </article>
             </div>
           );

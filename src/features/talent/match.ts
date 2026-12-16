@@ -229,11 +229,21 @@ export function statusOf(person: TalentProfile): Status {
 export const pctFor = (r: TalentMatch, mode: RankMode) =>
   mode === 'fit' ? r.fitPct : mode === 'growth' ? r.growthPct : r.pct;
 
+/** A profile this many days old or more stops counting as fresh. */
+export const AGING_FROM_DAYS = 90;
+/** A profile this many days old or more is outdated. */
+export const OUTDATED_FROM_DAYS = 180;
+
+const DAYS_PER_MONTH = 30;
+
+/** How old a profile is in whole months, never below 1. */
+export const monthsOld = (person: Person) => Math.max(1, Math.round(person.updatedDaysAgo / DAYS_PER_MONTH));
+
 /** Profile freshness from days since the last update. */
 export function freshness(person: Person): Freshness {
-  const months = Math.max(1, Math.round(person.updatedDaysAgo / 30));
-  if (person.updatedDaysAgo < 90) return { level: 'fresh', label: `Profile updated ${months} mo ago` };
-  if (person.updatedDaysAgo < 180) return { level: 'neutral', label: `Profile ${months} mo old` };
+  const months = monthsOld(person);
+  if (person.updatedDaysAgo < AGING_FROM_DAYS) return { level: 'fresh', label: `Profile updated ${months} mo ago` };
+  if (person.updatedDaysAgo < OUTDATED_FROM_DAYS) return { level: 'neutral', label: `Profile ${months} mo old` };
   return { level: 'stale', label: `Profile ${months} mo old` };
 }
 
