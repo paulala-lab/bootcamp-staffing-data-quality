@@ -221,3 +221,31 @@
 /* Same rose as the "Wants to learn" label on the published page's learning cards. */
 .profile .learn-callout { margin-top: 14px; background: var(--warns); border-left-color: var(--warn); }
 .all-skills .pill.sk-grow.learn-hit { font-weight: 700; background: var(--warns); box-shadow: inset 0 0 0 1.5px var(--warn); }
+
+/* Talent data quality: how up to date the profiles are */
+.quality { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.quality .overline { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
+.quality h3 { margin: 0 0 12px; font-size: 18px; font-weight: 400; }
+.q-bar { display: flex; gap: 2px; height: 28px; border-radius: 6px; overflow: hidden; }
+.q-bar span { display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--pitch); }
+.q-fresh { --seg: var(--fgreen); }
+.q-aging { --seg: var(--dbark); }
+.q-outdated { --seg: var(--rose); }
+.q-bar span, .q-track i { background: var(--seg); }
+.q-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 0; padding: 0; font-size: 12px; color: var(--mute); }
+.q-legend li::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; background: var(--seg); }
+.q-rows { list-style: none; margin: 12px 0 0; padding: 0; }
+.q-rows li { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(40px, 1fr) 40px 120px; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.q-who { display: grid; min-width: 0; }
+.q-who b { font-size: 14px; }
+.q-who span { font-size: 12px; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.q-track { position: relative; height: 10px; border-radius: 5px; background: var(--line); }
+.q-track i { display: block; height: 100%; border-radius: 5px; }
+.q-track u { position: absolute; top: -3px; width: 1.5px; height: 16px; background: var(--ink); }
+.q-age { font-size: 13px; text-align: right; }
+.q-rows small { font-size: 12px; color: var(--mute); text-align: center; }
+.q-rows .nudge { justify-self: stretch; }
+
+/* Warning on a match when the profile behind the score is old */
+.stale-note { display: flex; gap: 8px; margin: 12px 0 0; padding: 8px 12px; border-radius: 6px; background: var(--warns); color: var(--ink); font-size: 13px; line-height: 1.5; }
+.stale-note::before { content: '!'; flex: none; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; border: 1.5px solid var(--ink); font-size: 12px; font-weight: 700; line-height: 15px; text-align: center; }
