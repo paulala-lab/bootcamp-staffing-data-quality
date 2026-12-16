@@ -12,6 +12,7 @@ import TicketStep from './features/ticket/TicketStep';
 import TicketHeader from './features/ticket/TicketHeader';
 import PublishedStep from './features/published/PublishedStep';
 import TalentPanel from './features/talent/TalentPanel';
+import ChatWidget from './features/chat/ChatWidget';
 
 type Step = 1 | 2 | 3;
 const STEPS = ['Request', 'Ticket', 'Published'];
@@ -142,6 +143,7 @@ export default function App() {
           )}
         </aside>
       </main>
+      <ChatWidget step={step} ticket={ticket} rankings={rankings} raw={raw} />
     </>
   );
 }
