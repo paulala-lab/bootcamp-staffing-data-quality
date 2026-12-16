@@ -1,5 +1,5 @@
 {
-  "model": "fable[1m]",
+  "model": "claude-sonnet-5-5",
   "includeCoAuthoredBy": false,
   "hooks": {
     "PreToolUse": [
