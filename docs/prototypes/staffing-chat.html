@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Staffing Request Chat</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap">
+<style>
+/* Layout: Spruce app bar, then chat (1.25fr) beside a live ticket (1fr); stacks below 860px. Tokens follow the team app's Futurice palette. */
+:root {
+  --spruce: #074A41; --fgreen: #009F77; --rose: #FFBAB6; --orange: #FF8064;
+  --lbark: #E1DCD7; --juniper: #69918D; --snow: #FDFCFD; --pitch: #0F0F0F;
+  --bg: var(--snow); --ink: var(--pitch); --mute: rgb(15 15 15 / 0.68);
+  --line: var(--lbark); --edge: var(--juniper);
+  --panel: #F1EEEB; --acc: var(--spruce); --acc-ink: var(--snow);
+  --bot: #F1EEEB; --you: #E3EFEC;
+  --warns: #FFE3E1; --oks: #DDF2EA;
+  --font: 'Manrope', 'Segoe UI', Arial, sans-serif;
+  --r: 6px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: var(--pitch); --ink: var(--snow); --mute: rgb(253 252 253 / 0.7);
+    --line: #2A3B39; --panel: #142420; --acc: var(--fgreen); --acc-ink: var(--pitch);
+    --bot: #16231F; --you: #0F3A33; --warns: #3B2320; --oks: #10342A; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: var(--pitch); --ink: var(--snow); --mute: rgb(253 252 253 / 0.7);
+  --line: #2A3B39; --panel: #142420; --acc: var(--fgreen); --acc-ink: var(--pitch);
+  --bot: #16231F; --you: #0F3A33; --warns: #3B2320; --oks: #10342A; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--ink); font: 400 15px/1.5 var(--font); }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--spruce); }
+.bar { display: block; background: var(--spruce); color: var(--snow); position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  --claude-color: var(--snow); --claude-background: transparent; --claude-font-family: var(--font); }
+.bar-in, .wrap { max-width: 1280px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.bar-in { display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap; min-height: 56px; }
+.brand { font-size: 19px; letter-spacing: -0.01em; }
+.tag { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; border: 1px solid rgb(253 252 253 / 0.5); border-radius: 99px; padding: 2px 10px; }
+
+.wrap { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; padding-block: 20px 40px; align-items: start; }
+@media (max-width: 860px) { .wrap { grid-template-columns: minmax(0, 1fr); } }
+h1, h2, h3 { margin: 0; line-height: 1.15; text-wrap: balance; }
+h1 { font-size: 24px; font-weight: 400; letter-spacing: -0.02em; }
+h2 { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mute); }
+.card { border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); }
+
+/* Chat */
+.chat { display: flex; flex-direction: column; height: min(78vh, 760px); min-height: 480px; }
+@media (max-width: 860px) { .chat { height: auto; min-height: 0; } }
+.chat-head { padding: 16px 20px; border-bottom: 1px solid var(--line); display: grid; gap: 4px; }
+.chat-head p { margin: 0; color: var(--mute); font-size: 14px; max-width: 62ch; }
+.log { flex: 1; overflow-y: auto; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+@media (max-width: 860px) { .log { max-height: 60vh; } }
+.msg { max-width: 88%; padding: 10px 14px; border-radius: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg.bot { background: var(--bot); border-top-left-radius: 3px; align-self: flex-start; }
+.msg.you { background: var(--you); border-top-right-radius: 3px; align-self: flex-end; }
+.msg.note { align-self: center; background: none; color: var(--mute); font-size: 13px; padding: 0; }
+.msg.err { align-self: flex-start; background: var(--warns); border-top-left-radius: 3px; }
+.who { display: block; font-size: 12px; font-weight: 700; color: var(--mute); margin-bottom: 2px; }
+.thinking .dots::after { content: "Thinking"; animation: think 1.4s steps(4) infinite; }
+@keyframes think { 0% { content: "Thinking"; } 25% { content: "Thinking."; } 50% { content: "Thinking.."; } 75% { content: "Thinking..."; } }
+.qs { display: grid; gap: 10px; align-self: stretch; }
+.q { border: 1px solid var(--acc); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 8px; }
+.q p { margin: 0; font-weight: 600; }
+.opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.opt { min-height: 36px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--edge); background: var(--bg); }
+.opt:hover { border-color: var(--acc); background: var(--you); }
+
+.composer { border-top: 1px solid var(--line); padding: 12px; display: grid; gap: 8px; }
+.composer textarea { width: 100%; min-height: 92px; max-height: 240px; resize: vertical; border: 1px solid var(--edge); border-radius: var(--r); padding: 10px 12px; background: var(--bg); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.row .grow { flex: 1; font-size: 12px; color: var(--mute); }
+.btn { min-height: 40px; padding: 0 16px; border-radius: 4px; border: 1px solid var(--line); background: var(--bg); font-weight: 700; }
+.btn:hover { border-color: var(--ink); }
+.btn.pri { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Ticket */
+.side { display: grid; gap: 16px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 72px); }
+@media (max-width: 860px) { .side { position: static; } }
+.ticket { padding: 18px 20px; display: grid; gap: 14px; }
+.meter { display: grid; gap: 6px; }
+.meter-track { height: 6px; background: var(--panel); border-radius: 99px; overflow: hidden; }
+.meter-fill { height: 100%; width: 0; background: var(--orange); transition: width .3s; }
+.meter.done .meter-fill { background: var(--fgreen); }
+.meter-label { font-size: 13px; }
+dl { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px; }
+dt { color: var(--mute); font-size: 13px; padding-top: 2px; }
+dd { margin: 0; overflow-wrap: anywhere; }
+.missing { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 99px; background: var(--warns); }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { font-size: 13px; padding: 1px 9px; border-radius: 99px; background: var(--panel); border: 1px solid var(--line); }
+.chip.must { background: var(--you); border-color: transparent; }
+.ticket-title { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+.ticket-title.empty { color: var(--mute); font-weight: 400; font-size: 15px; }
+
+.matches { padding: 16px 20px; display: grid; gap: 10px; }
+.person { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.person:first-of-type { border-top: 0; padding-top: 0; }
+.person b { font-weight: 600; }
+.person .pct { font-size: 20px; font-weight: 700; color: var(--acc); font-variant-numeric: tabular-nums; grid-row: span 2; align-self: center; }
+.person small { color: var(--mute); font-size: 13px; }
+.slack { padding: 16px 20px; display: grid; gap: 10px; }
+.slack pre { margin: 0; background: var(--panel); border-radius: var(--r); padding: 12px; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.muted { color: var(--mute); font-size: 13px; margin: 0; }
+</style>
+</head>
+<body>
+
+<claude-header class="bar">
+  <div class="bar-in">
+    <span class="brand">Staffing desk</span>
+    <span class="tag">Request chat · prototype</span>
+  </div>
+</claude-header>
+
+<main class="wrap">
+  <section class="card chat" aria-label="Chat with the staffing assistant">
+    <div class="chat-head">
+      <h1>New staffing request</h1>
+      <p>Paste the request the way you'd write it in Slack or an email. The assistant fills in the ticket and asks about anything unclear. Fictional data only.</p>
+    </div>
+    <div class="log" id="log" aria-live="polite"></div>
+    <form class="composer" id="composer">
+      <label for="input" class="muted">Your message</label>
+      <textarea id="input" name="input"></textarea>
+      <div class="row">
+        <span class="grow" id="status">Enter sends · Shift+Enter for a new line</span>
+        <button type="button" class="btn" id="sample">Use sample request</button>
+        <button type="button" class="btn" id="reset">Start over</button>
+        <button type="submit" class="btn pri" id="send">Send</button>
+      </div>
+    </form>
+  </section>
+
+  <aside class="side">
+    <section class="card ticket" aria-label="Staffing ticket">
+      <h2>Ticket</h2>
+      <div id="title" class="ticket-title empty">The title appears once role and skills are known.</div>
+      <div class="meter" id="meter">
+        <div class="meter-track"><div class="meter-fill" id="meterFill"></div></div>
+        <span class="meter-label" id="meterLabel"></span>
+      </div>
+      <dl id="fields"></dl>
+    </section>
+    <section class="card matches" aria-label="Matching talent">
+      <h2>Matching talent</h2>
+      <p class="muted">Updates as the ticket fills in. Staffing makes the final call. Fictional people.</p>
+      <div id="people"></div>
+    </section>
+    <section class="card slack" id="slackCard" hidden aria-label="Slack summary">
+      <h2>Slack summary for #staffing</h2>
+      <pre id="slack"></pre>
+      <div class="row"><button type="button" class="btn pri" id="copy">Copy summary</button><span class="grow" id="copyStatus"></span></div>
+    </section>
+  </aside>
+</main>
+
+<script>
+const SAMPLE = "Hi team! New one from the automotive client (confidential OEM). They need a senior UX person for navigation and instrument cluster topics, start ASAP, or mid Jan at the latest. Roughly 3-4 days/week, Munich office, some remote fine I guess. Design system experience is a must. German would be nice. Length TBD, probably longer.";
+
+const FIELDS = [
+  ["client", "Client"], ["role", "Role"], ["seniority", "Seniority"], ["domain", "Domain"],
+  ["start", "Start"], ["allocation", "Allocation"], ["duration", "Duration"],
+  ["location", "Location"], ["languages", "Languages"],
+];
+const REQUIRED = ["role", "seniority", "start", "allocation", "duration", "location", "languages"];
+
+const PEOPLE = [
+  { name: "Mira Kowalski", title: "Senior UX Designer", loc: "Munich", skills: ["Automotive HMI", "Instrument cluster", "Design systems", "Figma"], langs: ["English", "German"], free: "4 Jan 2027", cap: 100, growth: ["Navigation"] },
+  { name: "Felix Huber", title: "Senior UX Designer", loc: "Munich", skills: ["Maps & location", "Navigation", "Mobility apps", "Figma"], langs: ["German", "English"], free: "25 Jan 2027", cap: 100, growth: [] },
+  { name: "Hanna Virtanen", title: "Senior Interaction Designer", loc: "Tampere", skills: ["Automotive HMI", "Navigation", "Embedded UI", "Prototyping"], langs: ["English", "Finnish"], free: "15 Feb 2027", cap: 100, growth: [] },
+  { name: "Lukas Brandt", title: "Senior Product Designer", loc: "Munich", skills: ["Component libraries", "Design systems", "Figma", "Prototyping"], langs: ["German", "English"], free: "11 Jan 2027", cap: 80, growth: ["Automotive HMI", "Navigation"] },
+  { name: "Aylin Demir", title: "Senior UX/UI Designer", loc: "Berlin", skills: ["Design systems", "Figma", "Dashboard design", "AI/conversational UI"], langs: ["English", "German", "Turkish"], free: "21 Dec 2026", cap: 100, growth: ["Automotive HMI"] },
+  { name: "Jonas Lehtinen", title: "Lead Service Designer", loc: "Helsinki", skills: ["User research", "Mobility apps", "Maps & location"], langs: ["English", "Finnish", "German"], free: "18 Jan 2027", cap: 80, growth: ["AI/conversational UI"] },
+  { name: "Sara Lind", title: "Design Lead", loc: "Stockholm", skills: ["User research", "AI/conversational UI", "Chatbots", "Design systems"], langs: ["English", "Swedish"], free: "1 Mar 2027", cap: 50, growth: [] },
+  { name: "Tomás Ribeiro", title: "UX Designer", loc: "Munich", skills: ["Mobility apps", "Figma", "User research"], langs: ["English", "Portuguese"], free: "15 Dec 2026", cap: 60, growth: ["Navigation"] },
+];
+const TRANSFERS = {
+  "Navigation": ["Maps & location", "Automotive HMI"],
+  "Instrument cluster": ["Automotive HMI", "Dashboard design"],
+  "Automotive HMI": ["Mobility apps", "Embedded UI"],
+  "Design systems": ["Component libraries"],
+  "AI/conversational UI": ["Chatbots"],
+};
+const SKILL_LIST = ["Navigation", "Instrument cluster", "Design systems", "User research", "AI/conversational UI", "Figma", "Prototyping", "Automotive HMI"];
+
+const RULES = `You are the staffing assistant in an internal tool. An account manager describes a staffing need in rough words; you turn it into a structured staffing ticket and ask short questions about anything unclear. All data here is fictional.
+
+Today is ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}.
+
+Ticket fields (all strings unless noted; "" when unknown):
+- client: e.g. "Automotive OEM (confidential)". Never invent a client name.
+- role: e.g. "UX Designer", "Software Engineer", "Service Designer"
+- seniority: one of "Junior", "Mid", "Senior", "Lead"
+- domain: e.g. "Automotive"
+- start: a date like "4 Jan 2027" (ASAP = the next working day)
+- allocation: like "80% (4 days)" or "100%"
+- duration: like "6 months"
+- location: city, plus ", hybrid" or ", 2-3 days on site" etc.
+- languages: like "English", "English and German", "English; German nice-to-have"
+- mustHave: array of skills; niceToHave: array of skills. Prefer these names where they fit: ${SKILL_LIST.join(", ")}. Put German in niceToHave when it is only nice to have.
+
+Rules:
+- Fill only what the person actually said or clearly implied. Never guess a value that is ambiguous: leave it "" and ask.
+- Ask a question when a value is missing or ambiguous (e.g. "ASAP or mid Jan", "3-4 days", "remote fine I guess", "length TBD"). Each question has 2-4 short answer options the person can click, and "field" names the ticket field the answer fills.
+- At most 4 open questions at a time. Don't re-ask what is already filled.
+- If the person gives a correction or answer in plain words, apply it.
+- "reply" is 1-3 short, friendly sentences: what you understood and what is still open. No markdown.
+- If the message isn't about a staffing request, answer briefly in "reply" and leave the ticket unchanged.
+
+Reply with ONLY this JSON object, no other text:
+{"reply": string, "ticket": {"client": "", "role": "", "seniority": "", "domain": "", "start": "", "allocation": "", "duration": "", "location": "", "languages": "", "mustHave": [], "niceToHave": []}, "questions": [{"field": "start", "question": "When should they start?", "options": ["21 Dec 2026", "15 Jan 2027"]}]}`;
+
+const EMPTY_TICKET = { client: "", role: "", seniority: "", domain: "", start: "", allocation: "", duration: "", location: "", languages: "", mustHave: [], niceToHave: [] };
+
+let state = { ticket: { ...EMPTY_TICKET }, questions: [], turns: [], busy: false };
+let sample = null;
+let samplePromise = null;
+let ctl = null;
+
+const $ = (id) => document.getElementById(id);
+const log = $("log"), input = $("input");
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+
+function addMsg(kind, text) {
+  const m = el("div", "msg " + kind);
+  if (kind === "bot" || kind === "err") m.append(el("span", "who", "Assistant"));
+  if (kind === "you") m.append(el("span", "who", "You"));
+  m.append(document.createTextNode(text));
+  log.append(m);
+  log.scrollTop = log.scrollHeight;
+  return m;
+}
+
+function renderQuestions() {
+  log.querySelectorAll(".qs").forEach((n) => n.remove());
+  if (!state.questions.length) return;
+  const box = el("div", "qs");
+  state.questions.forEach((q, i) => {
+    const card = el("div", "q");
+    card.append(el("p", null, q.question));
+    const opts = el("div", "opts");
+    q.options.forEach((o) => {
+      const b = el("button", "opt", o);
+      b.type = "button";
+      b.addEventListener("click", () => answerQuestion(i, o));
+      opts.append(b);
+    });
+    card.append(opts);
+    box.append(card);
+  });
+  log.append(box);
+  log.scrollTop = log.scrollHeight;
+}
+
+function answerQuestion(index, option) {
+  if (state.busy) return;
+  const q = state.questions[index];
+  const label = (FIELDS.find(([k]) => k === q.field) || [q.field, q.field])[1];
+  if (q.field in EMPTY_TICKET && !Array.isArray(EMPTY_TICKET[q.field])) {
+    state.ticket = { ...state.ticket, [q.field]: option };
+  }
+  state.questions = state.questions.filter((_, i) => i !== index);
+  const line = `${q.question} ${option}`;
+  state.turns.push({ role: "user", content: `(Answered by clicking) ${line}` });
+  addMsg("note", `${label}: ${option}`);
+  renderQuestions();
+  renderTicket();
+}
+
+function cleanTicket(t) {
+  const out = { ...EMPTY_TICKET };
+  if (!t || typeof t !== "object") return out;
+  for (const k of Object.keys(EMPTY_TICKET)) {
+    if (Array.isArray(EMPTY_TICKET[k])) out[k] = Array.isArray(t[k]) ? t[k].map(String).filter(Boolean).slice(0, 12) : [];
+    else out[k] = t[k] == null ? "" : String(t[k]).slice(0, 120);
+  }
+  return out;
+}
+function cleanQuestions(qs) {
+  if (!Array.isArray(qs)) return [];
+  return qs.filter((q) => q && q.question && Array.isArray(q.options) && q.options.length)
+    .slice(0, 4)
+    .map((q) => ({ field: String(q.field || ""), question: String(q.question).slice(0, 200), options: q.options.map(String).slice(0, 4) }));
+}
+
+function ticketTitle(t) {
+  if (!t.role) return "";
+  const head = [t.seniority, t.role].filter(Boolean).join(" ");
+  return [head, t.mustHave.slice(0, 2).join(" & "), t.domain].filter(Boolean).join(" · ");
+}
+
+function completeness(t) {
+  const missing = REQUIRED.filter((k) => !t[k]).map((k) => FIELDS.find(([f]) => f === k)[1].toLowerCase());
+  if (!t.mustHave.length) missing.push("must-have skills");
+  const total = REQUIRED.length + 1;
+  return { pct: Math.round(((total - missing.length) / total) * 100), missing };
+}
+
+const MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+function parseDate(s) {
+  const m = /(\d{1,2})\s+([A-Za-z]{3})[a-z]*\.?\s+(\d{4})/.exec(s || "");
+  if (!m || !(m[2].toLowerCase() in MONTHS)) return null;
+  return new Date(Number(m[3]), MONTHS[m[2].toLowerCase()], Number(m[1]));
+}
+const DAY_MS = 86400000;
+const LATE_GRACE_DAYS = 21;
+
+function score(p, t) {
+  let s = 0, max = 0;
+  for (const need of t.mustHave) {
+    max += 3;
+    if (p.skills.includes(need)) s += 3;
+    else if ((TRANSFERS[need] || []).some((x) => p.skills.includes(x))) s += 1.5;
+  }
+  for (const nice of t.niceToHave) {
+    max += 1;
+    if (p.skills.includes(nice) || p.langs.includes(nice)) s += 1;
+  }
+  const start = parseDate(t.start), free = parseDate(p.free);
+  max += 2;
+  if (start && free) {
+    const late = Math.round((free - start) / DAY_MS);
+    if (late <= 0) s += 2; else if (late <= LATE_GRACE_DAYS) s += 1;
+  }
+  const alloc = parseInt(t.allocation, 10);
+  max += 1;
+  if (!isNaN(alloc) && p.cap >= alloc) s += 1;
+  if (p.growth.some((g) => t.mustHave.includes(g) || t.niceToHave.includes(g))) s += 1;
+  if (/english and german/i.test(t.languages) && !p.langs.includes("German")) s -= 2;
+  if (!t.mustHave.length) return 0;
+  return Math.max(0, Math.min(98, Math.round((s / max) * 100)));
+}
+
+function topMatches(t) {
+  return PEOPLE.map((p) => ({ p, pct: score(p, t) })).filter((x) => x.pct > 0).sort((a, b) => b.pct - a.pct).slice(0, 5);
+}
+
+function renderTicket() {
+  const t = state.ticket;
+  const title = ticketTitle(t);
+  const titleEl = $("title");
+  titleEl.textContent = title || "The title appears once role and skills are known.";
+  titleEl.classList.toggle("empty", !title);
+
+  const { pct, missing } = completeness(t);
+  const open = state.questions.length;
+  const ready = !missing.length && !open;
+  $("meterFill").style.width = pct + "%";
+  $("meter").classList.toggle("done", ready);
+  $("meterLabel").textContent = ready ? "Ready to publish"
+    : missing.length ? `${pct}% complete · missing ${missing.join(", ")}`
+    : `Fields complete · answer the ${open === 1 ? "question" : open + " questions"}`;
+
+  const dl = $("fields");
+  dl.replaceChildren();
+  for (const [k, label] of FIELDS) {
+    dl.append(el("dt", null, label));
+    const dd = el("dd");
+    if (t[k]) dd.textContent = t[k];
+    else dd.append(el("span", "missing", "Missing"));
+    dl.append(dd);
+  }
+  for (const [k, label, cls] of [["mustHave", "Must-have", "chip must"], ["niceToHave", "Nice-to-have", "chip"]]) {
+    dl.append(el("dt", null, label));
+    const dd = el("dd");
+    if (t[k].length) {
+      const chips = el("div", "chips");
+      t[k].forEach((s) => chips.append(el("span", cls, s)));
+      dd.append(chips);
+    } else dd.append(k === "mustHave" ? el("span", "missing", "Missing") : el("span", "muted", "None"));
+    dl.append(dd);
+  }
+
+  const matches = topMatches(t);
+  const people = $("people");
+  people.replaceChildren();
+  if (!matches.length) people.append(el("p", "muted", "Matches appear once the ticket has must-have skills."));
+  for (const { p, pct: mp } of matches) {
+    const row = el("div", "person");
+    row.append(el("b", null, p.name), el("span", "pct", mp + "%"), el("small", null, `${p.title} · ${p.loc} · free ${p.free}`));
+    people.append(row);
+  }
+
+  $("slackCard").hidden = !ready;
+  if (ready) {
+    const top3 = matches.slice(0, 3).map(({ p, pct: mp }) => `${p.name} ${mp}%`).join(", ") || "none yet";
+    $("slack").textContent = [
+      `:briefcase: New opportunity: ${title}`,
+      `Client: ${t.client || "not given"}`,
+      `Start ${t.start} · ${t.allocation} · ${t.duration} · ${t.location}`,
+      `Must-have: ${t.mustHave.join(", ")}`,
+      `Nice-to-have: ${t.niceToHave.join(", ") || "none"}`,
+      `Languages: ${t.languages}`,
+      `AI shortlist: ${top3}`,
+    ].join("\n");
+  }
+}
+
+const ERROR_COPY = {
+  not_granted: "The assistant needs your OK to use Claude. Reload the page to be asked again.",
+  sampling_disabled: "Claude isn't available for this account, so the assistant can't answer.",
+  rate_limited: "Too many requests for now. Wait a moment, then send again.",
+  session_expired: "Your session expired. Sign in to claude.ai again, then send.",
+  invalid_json: "The answer came back in the wrong shape. Send your message again.",
+  refused: "The assistant couldn't help with that message. Try rewording it.",
+};
+const HIDE_CODES = ["not_granted", "sampling_disabled", "not_declared", "capability_disabled", "capability_removed"];
+
+function setBusy(busy) {
+  state.busy = busy;
+  $("sample").disabled = busy;
+  $("send").textContent = busy ? "Stop" : "Send";
+  $("send").disabled = false;
+  log.querySelectorAll(".opt").forEach((b) => (b.disabled = busy));
+}
+
+async function send(text) {
+  if (!sample) {
+    addMsg("err", "The assistant only works when this page is opened on claude.ai, signed in.");
+    return;
+  }
+  addMsg("you", text);
+  state.turns.push({ role: "user", content: text });
+  const thinking = addMsg("bot", "");
+  thinking.classList.add("thinking");
+  thinking.append(el("span", "dots"));
+  setBusy(true);
+  ctl = new AbortController();
+  const context = `Current ticket: ${JSON.stringify(state.ticket)}\nOpen questions: ${JSON.stringify(state.questions)}\n\nNew message from the account manager:\n${text}`;
+  const turns = [{ role: "user", content: RULES }, ...state.turns.slice(-16, -1), { role: "user", content: context }];
+  try {
+    const res = await sample.json(turns, { cache: false, signal: ctl.signal });
+    const reply = res && res.reply ? String(res.reply) : "Updated the ticket.";
+    thinking.remove();
+    addMsg("bot", reply);
+    state.turns.push({ role: "assistant", content: reply });
+    state.ticket = cleanTicket(res && res.ticket);
+    state.questions = cleanQuestions(res && res.questions);
+  } catch (e) {
+    thinking.remove();
+    state.turns.pop();
+    const code = e && e.code;
+    if (code !== "cancelled") addMsg("err", ERROR_COPY[code] || "Something went wrong reaching Claude. Send your message again.");
+    if (HIDE_CODES.includes(code)) { sample = null; $("status").textContent = "Assistant unavailable in this view."; }
+    if (code !== "cancelled") input.value = text;
+  } finally {
+    ctl = null;
+    setBusy(false);
+    renderQuestions();
+    renderTicket();
+  }
+}
+
+$("composer").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  if (state.busy) { ctl?.abort(); return; }
+  const text = input.value.trim();
+  if (!text) { input.focus(); return; }
+  input.value = "";
+  send(text);
+});
+input.addEventListener("keydown", (ev) => {
+  if (ev.key === "Enter" && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); $("composer").requestSubmit(); }
+});
+$("sample").addEventListener("click", () => { input.value = SAMPLE; input.focus(); });
+$("reset").addEventListener("click", () => {
+  ctl?.abort();
+  state = { ticket: { ...EMPTY_TICKET }, questions: [], turns: [], busy: false };
+  log.replaceChildren();
+  greet();
+  input.value = SAMPLE;
+  renderTicket();
+});
+$("copy").addEventListener("click", async () => {
+  const text = $("slack").textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+    $("copyStatus").textContent = "Copied";
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents($("slack"));
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
+    $("copyStatus").textContent = "Selected. Press Cmd+C to copy.";
+  }
+});
+
+function greet() {
+  addMsg("bot", "Hi! Paste a staffing request below. A sample one is already filled in, so you can just press Send to try it.");
+}
+
+greet();
+input.value = SAMPLE;
+renderTicket();
+
+(async () => {
+  try {
+    sample = window.claude ? await window.claude.use("sample") : null;
+  } catch { sample = null; }
+  if (!sample) $("status").textContent = "Open this page on claude.ai to chat with the assistant.";
+})();
+</script>
+</body>
+</html>
