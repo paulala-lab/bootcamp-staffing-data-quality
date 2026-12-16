@@ -100,6 +100,9 @@ export default function App() {
             <TicketHeader ticket={ticket} />
           ) : (
             <>
+              <p className="overline">
+                Step {step} of {STEPS.length} · {STEPS[step - 1]}
+              </p>
               <h1>{page.title}</h1>
               {page.sub && <p>{page.sub}</p>}
             </>
