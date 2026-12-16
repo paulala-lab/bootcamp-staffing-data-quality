@@ -54,6 +54,16 @@ npm run build    # type-check and production build into dist/
 
 The request parser (`src/features/ticket/parseRequest.ts`) and the matching (`src/features/talent/match.ts`) are pure functions with their own tests, so the parser can be swapped for a Claude call later. All people and requests in the repo are fictional.
 
+## Chatbot
+
+A "Ask the assistant" button opens a chat in the bottom-right corner. It sees the request, the ticket and the top 5 matches per role, and answers questions about them.
+
+- Browser → `POST /api/chat` → our backend adds the system prompt and the API key → LLM via [OpenRouter](https://openrouter.ai). The key never reaches the browser.
+- Backend logic: `server/chat.ts` (with tests). On Vercel it runs as `api/chat.ts`; with `npm run dev`, Vite serves the same route.
+- Frontend: `src/features/chat/` (widget, the context it sends, tests).
+
+Setup: copy `.env.example` to `.env` and set `OPENROUTER_API_KEY`. On Vercel, add the same variable under Project Settings → Environment Variables. Optional: `LLM_MODEL` to pin a model (default `openrouter/auto`), or `LLM_BASE_URL=http://localhost:11434/v1` plus `LLM_MODEL` to use a local model with Ollama instead.
+
 ## Who works on what
 
 The app has four areas. Each person works in their own folder, so we rarely touch the same files.
